@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Magnetic } from './ui';
 
 const LINKS = [
   { href: '#projetos', label: 'Projetos' },
@@ -10,12 +11,30 @@ const LINKS = [
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState('');
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Scroll spy por IntersectionObserver: a faixa -45%/-45% marca a seção que
+  // está no meio da tela, não a que só encostou na borda.
+  useEffect(() => {
+    const sections = LINKS.map((l) => document.querySelector(l.href)).filter(
+      (el): el is Element => el !== null,
+    );
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((e) => e.isIntersecting);
+        if (visible) setActive(`#${visible.target.id}`);
+      },
+      { rootMargin: '-45% 0px -45% 0px' },
+    );
+    sections.forEach((s) => io.observe(s));
+    return () => io.disconnect();
   }, []);
 
   return (
@@ -31,18 +50,34 @@ export default function Nav() {
 
         <div className="hidden items-center gap-8 md:flex">
           {LINKS.map((l) => (
-            <a key={l.href} href={l.href} className="text-sm text-dim transition-colors hover:text-ink">
+            <a
+              key={l.href}
+              href={l.href}
+              aria-current={active === l.href ? 'true' : undefined}
+              className={`group relative py-1 text-sm transition-colors ${
+                active === l.href ? 'text-ink' : 'text-dim hover:text-ink'
+              }`}
+            >
               {l.label}
+              {/* Traço do accent: cresce da esquerda no hover e fica na seção ativa. */}
+              <span
+                aria-hidden
+                className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-accent transition-transform duration-300 ease-out group-hover:scale-x-100 ${
+                  active === l.href ? 'scale-x-100' : 'scale-x-0'
+                }`}
+              />
             </a>
           ))}
-          <a
-            href="https://wa.me/5516994016174"
-            target="_blank"
-            rel="noreferrer"
-            className="rounded bg-ink px-4 py-2 text-sm text-canvas transition-opacity hover:opacity-80"
-          >
-            Falar comigo
-          </a>
+          <Magnetic>
+            <a
+              href="https://wa.me/5516994016174"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-block rounded bg-ink px-4 py-2 text-sm text-canvas transition-opacity hover:opacity-80"
+            >
+              Falar comigo
+            </a>
+          </Magnetic>
         </div>
 
         <button
@@ -52,8 +87,12 @@ export default function Nav() {
           aria-label={open ? 'Fechar menu' : 'Abrir menu'}
           className="flex flex-col gap-1.5 p-2 md:hidden"
         >
-          <span className="h-px w-5 bg-ink" />
-          <span className="h-px w-5 bg-ink" />
+          <span
+            className={`h-px w-5 bg-ink transition-transform duration-300 ${open ? 'translate-y-[3px] rotate-45' : ''}`}
+          />
+          <span
+            className={`h-px w-5 bg-ink transition-transform duration-300 ${open ? '-translate-y-[3px] -rotate-45' : ''}`}
+          />
         </button>
       </div>
 

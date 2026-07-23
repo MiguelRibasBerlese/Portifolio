@@ -1,61 +1,81 @@
-import { m } from 'framer-motion';
+import type { CSSProperties } from 'react';
+import { Magnetic, SplitWords } from './ui';
 
-const EASE = [0.44, 0, 0.56, 1] as const;
+/* Tudo aqui entra com `data-reveal="load"`: o hero nasce em tela, então não faz
+   sentido esperar observer nenhum — a animação é keyframe puro e roda antes do
+   JS montar. */
 const up = (delay: number) => ({
-  initial: { opacity: 0, y: 16 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.4, delay, ease: EASE },
+  'data-reveal': 'load',
+  style: { '--d': `${delay}s` } as CSSProperties,
 });
 
 export default function Hero() {
   return (
-    <header id="top" className="mx-auto max-w-[1200px] px-5 pb-20 pt-32 md:px-10 md:pb-28 md:pt-44">
+    // `overflow-x-clip` e não `hidden`: o halo do retrato passa da tela em 375px,
+    // e `clip` corta sem criar scrollport — `hidden` aqui voltaria a quebrar sticky.
+    <header
+      id="top"
+      className="mx-auto max-w-[1200px] overflow-x-clip px-5 pb-20 pt-32 md:px-10 md:pb-28 md:pt-44"
+    >
       <div className="grid items-center gap-12 md:grid-cols-[55fr_45fr] md:gap-16">
         <div>
-          <m.p {...up(0)} className="mb-6 font-mono text-xs uppercase tracking-[0.01em] text-accent">
-            Ribeirão Preto, SP — Brasil
-          </m.p>
-
-          <m.h1
-            {...up(0.06)}
-            className="text-[clamp(40px,7vw,64px)] font-medium leading-[0.9] tracking-[-0.04em]"
+          <p
+            {...up(0)}
+            className="mb-6 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.01em] text-accent"
           >
-            Miguel Ribas Berlese
-          </m.h1>
+            <span aria-hidden className="h-px w-8 bg-accent/50" />
+            Ribeirão Preto, SP — Brasil
+          </p>
 
-          <m.p
-            {...up(0.12)}
+          <h1
+            aria-label="Miguel Ribas Berlese"
+            className="text-[clamp(40px,7vw,64px)] font-medium leading-[0.95] tracking-[-0.04em]"
+          >
+            <SplitWords text="Miguel Ribas Berlese" delay={0.1} stagger={0.07} load />
+          </h1>
+
+          <p
+            {...up(0.4)}
             className="mt-6 text-[clamp(18px,2.4vw,24px)] font-normal leading-[1.35] tracking-[-0.01em] text-dim"
           >
-            Co-fundador da NexMint Labs · Full-stack Developer
-          </m.p>
+            Co-fundador da <span className="text-accent">NexMint Labs</span> · Full-stack Developer
+          </p>
 
-          <m.p {...up(0.18)} className="mt-4 max-w-[46ch] text-base leading-[1.5] text-mute">
+          <p {...up(0.48)} className="mt-4 max-w-[46ch] text-base leading-[1.5] text-mute">
             Resolvo problemas complexos com arquitetura limpa e IA.
-          </m.p>
+          </p>
 
-          <m.div {...up(0.24)} className="mt-10 flex flex-wrap gap-3">
-            <a
-              href="#projetos"
-              className="rounded bg-ink px-5 py-3 text-sm text-canvas transition-opacity hover:opacity-80"
-            >
-              Ver projetos
-            </a>
-            <a
-              href="https://wa.me/5516994016174"
-              target="_blank"
-              rel="noreferrer"
-              className="rounded border border-surface-hi px-5 py-3 text-sm text-ink transition-colors hover:bg-surface"
-            >
-              Falar comigo
-            </a>
-          </m.div>
+          <div {...up(0.56)} className="mt-10 flex flex-wrap gap-3">
+            <Magnetic>
+              <a
+                href="#projetos"
+                className="inline-block rounded bg-ink px-5 py-3 text-sm text-canvas transition-opacity hover:opacity-80"
+              >
+                Ver projetos
+              </a>
+            </Magnetic>
+            <Magnetic>
+              <a
+                href="https://wa.me/5516994016174"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-block rounded border border-surface-hi px-5 py-3 text-sm text-ink transition-colors hover:border-accent hover:text-accent"
+              >
+                Falar comigo
+              </a>
+            </Magnetic>
+          </div>
         </div>
 
         {/* Snellenberg: retrato deslocado, sem moldura decorativa.
             Sem fade de entrada e servido de /public: é o elemento de LCP —
-            opacity 0 e URL descoberta só depois do bundle atrasavam a pintura. */}
-        <div className="justify-self-center md:justify-self-end">
+            opacity 0 e URL descoberta só depois do bundle atrasavam a pintura.
+            O parallax vem do ScrollFX, que escreve o transform direto aqui. */}
+        <div data-parallax="0.09" className="relative justify-self-center md:justify-self-end">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -inset-10 -z-10 rounded-full bg-[radial-gradient(closest-side,rgb(121_156_146/0.18),transparent)] blur-2xl"
+          />
           <img
             src="/miguel.webp"
             alt="Retrato de Miguel Ribas Berlese"

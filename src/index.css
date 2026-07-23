@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
-/* Design direction lock — Warp (warp.dev) editorial dark devtool.
-   Profundidade só por degrau de background: canvas -> surface -> surface-hi.
-   Nunca sombra, nunca gradiente. */
+/* Design direction lock — Warp (warp.dev) editorial dark devtool, revisão 2.
+   Base: profundidade por degrau de background (canvas -> surface -> surface-hi).
+   Revisão 2 libera o accent como luz: halo radial no hover de card e traço nos
+   eyebrows. Segue proibida a sombra genérica de caixa. Movimento é a camada
+   principal de acabamento — uma curva só (expo-out), tudo cede a
+   prefers-reduced-motion. */
 @theme {
   --color-canvas: #121212;
   --color-surface: #1e1e1d;
@@ -14,6 +17,10 @@
 
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Expo-out: arranca rápido e assenta devagar. É o que dá peso "filmado" ao
+     movimento — curva única no site inteiro pra tudo parecer o mesmo objeto. */
+  --ease-expo: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Em @layer base: fora de layer, `a { color: inherit }` venceria toda
@@ -21,6 +28,10 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* A trava de estouro horizontal mora aqui, não no body: no body ela cria
+       um scrollport que nunca rola e mata todo `position: sticky` da página.
+       Na raiz o overflow propaga pro viewport e o sticky continua ancorado. */
+    overflow-x: hidden;
   }
 
   html,
@@ -36,7 +47,6 @@
     font-weight: 400;
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
   }
 
   a {
@@ -48,9 +58,143 @@
     background: rgb(121 156 146 / 0.3);
   }
 
+  /* Uma regra desliga o site inteiro: como todo movimento é transição ou
+     keyframe CSS, não sobra animação em JS pra lembrar de guardar. */
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
     }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    [data-reveal],
+    .split__word {
+      opacity: 1 !important;
+      filter: none !important;
+      transform: none !important;
+    }
+  }
+}
+
+@layer components {
+  /* --- Entrada ---------------------------------------------------------
+     `view` espera o observer marcar .is-in; `load` anima na hora, sem JS —
+     é o que mantém o hero fora do caminho crítico da primeira pintura. */
+  [data-reveal='view'] {
+    opacity: 0;
+    transform: translate3d(var(--rx, 0), var(--ry, 24px), 0);
+    transition:
+      opacity 0.75s var(--ease-expo) var(--d, 0s),
+      transform 0.75s var(--ease-expo) var(--d, 0s),
+      filter 0.75s var(--ease-expo) var(--d, 0s);
+  }
+
+  [data-reveal='view'][data-blur] {
+    filter: blur(8px);
+  }
+
+  [data-reveal='view'].is-in {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+
+  [data-from='left'] {
+    --rx: -12px;
+    --ry: 0;
+  }
+
+  [data-reveal='load'] {
+    animation: reveal-up 0.8s var(--ease-expo) var(--d, 0s) both;
+  }
+
+  /* --- Revelação por palavra ------------------------------------------- */
+  .split__mask {
+    display: inline-flex;
+    overflow: hidden;
+    /* Folga pra máscara não decepar acento e perna de letra. */
+    padding-block: 0.08em;
+  }
+
+  .split__word {
+    display: inline-block;
+    transform: translateY(115%);
+  }
+
+  [data-split='view'] .split__word {
+    transition: transform 0.9s var(--ease-expo) var(--d, 0s);
+  }
+
+  [data-split='view'].is-in .split__word {
+    transform: none;
+  }
+
+  [data-split='load'] .split__word {
+    animation: word-up 0.9s var(--ease-expo) var(--d, 0s) both;
+  }
+
+  /* --- Cursor ----------------------------------------------------------- */
+  .magnetic {
+    display: inline-block;
+    transform: translate3d(var(--mx, 0), var(--my, 0), 0);
+    transition: transform 0.35s var(--ease-expo);
+  }
+
+  .spot__glow {
+    background: radial-gradient(
+      340px circle at var(--sx, -400px) var(--sy, -400px),
+      rgb(121 156 146 / 0.16),
+      transparent 72%
+    );
+  }
+
+  /* Ticker: duas cópias da lista deslocadas em -50%, com o gap compensado
+     pra emenda não piscar. Pausa no hover pra dar pra ler. */
+  .marquee {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    gap: 1rem;
+    animation: marquee 42s linear infinite;
+  }
+
+  .marquee__track--rev {
+    animation-direction: reverse;
+  }
+
+  .marquee:hover .marquee__track {
+    animation-play-state: paused;
+  }
+}
+
+/* Só o que entra sem esperar observer: mesma curva e mesma distância das
+   transições acima, escrito como keyframe pra rodar antes do JS montar. */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+}
+
+@keyframes word-up {
+  from {
+    transform: translateY(115%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(calc(-50% - 0.5rem));
   }
 }
