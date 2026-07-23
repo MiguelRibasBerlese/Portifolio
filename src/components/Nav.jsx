@@ -5,10 +5,10 @@ const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const linkBase = { fontSize: 14, color: '#888888' };
 const linkHover = { color: '#FFFFFF', textDecoration: 'underline', textDecorationColor: '#1ABC9C', textUnderlineOffset: '4px' };
 
-function NavLink({ href, children }) {
+function NavLink({ href, children, onClick }) {
   const [style, handlers] = useHoverStyle(linkBase, linkHover);
   return (
-    <a href={href} style={style} {...handlers}>
+    <a href={href} style={style} onClick={onClick} {...handlers}>
       {children}
     </a>
   );
@@ -16,6 +16,7 @@ function NavLink({ href, children }) {
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -34,17 +35,18 @@ export default function Nav() {
   );
 
   return (
+    <>
     <nav
       style={{
         position: 'fixed',
-        top: scrolled ? 18 : 0,
-        left: scrolled ? 64 : 0,
-        right: scrolled ? 64 : 0,
+        top: scrolled ? 'clamp(8px,3vw,18px)' : 0,
+        left: scrolled ? 'clamp(12px,5vw,64px)' : 0,
+        right: scrolled ? 'clamp(12px,5vw,64px)' : 0,
         zIndex: 100,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: scrolled ? '0 32px' : '0 64px',
+        padding: scrolled ? '0 clamp(16px,4vw,32px)' : '0 clamp(20px,6vw,64px)',
         height: scrolled ? 52 : 84,
         borderRadius: scrolled ? 26 : 0,
         background: scrolled ? 'rgba(16,16,16,0.72)' : 'rgba(10,10,10,0)',
@@ -79,7 +81,7 @@ export default function Nav() {
           <span style={{ color: '#1ABC9C' }}>{' />'}</span>
         </span>
       </a>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 36 }}>
+      <div className="hidden md:flex" style={{ alignItems: 'center', gap: 36 }}>
         <NavLink href="#projetos">Projetos</NavLink>
         <NavLink href="#stack">Stack</NavLink>
         <NavLink href="#contato">Contato</NavLink>
@@ -107,6 +109,42 @@ export default function Nav() {
           </span>
         </a>
       </div>
+      <button
+        className="flex md:hidden"
+        onClick={() => setMenuOpen((v) => !v)}
+        aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+        style={{ flexDirection: 'column', gap: 5, background: 'none', border: 'none', padding: 8, cursor: 'pointer' }}
+      >
+        <span style={{ width: 20, height: 2, background: '#FFFFFF', transition: `transform 0.3s ${EASE}`, transform: menuOpen ? 'translateY(7px) rotate(45deg)' : 'none' }} />
+        <span style={{ width: 20, height: 2, background: '#FFFFFF', opacity: menuOpen ? 0 : 1, transition: 'opacity 0.2s' }} />
+        <span style={{ width: 20, height: 2, background: '#FFFFFF', transition: `transform 0.3s ${EASE}`, transform: menuOpen ? 'translateY(-7px) rotate(-45deg)' : 'none' }} />
+      </button>
     </nav>
+    {menuOpen && (
+      <div
+        className="flex md:hidden"
+        style={{
+          position: 'fixed',
+          top: 88,
+          left: 16,
+          right: 16,
+          zIndex: 99,
+          flexDirection: 'column',
+          gap: 20,
+          padding: '24px 28px',
+          background: 'rgba(16,16,16,0.92)',
+          backdropFilter: 'blur(16px) saturate(140%)',
+          border: '1px solid rgba(42,42,42,0.7)',
+          borderRadius: 16,
+          boxShadow: '0 16px 40px rgba(0,0,0,0.45)',
+        }}
+      >
+        <NavLink href="#projetos" onClick={() => setMenuOpen(false)}>Projetos</NavLink>
+        <NavLink href="#stack" onClick={() => setMenuOpen(false)}>Stack</NavLink>
+        <NavLink href="#contato" onClick={() => setMenuOpen(false)}>Contato</NavLink>
+        <a href="https://github.com/MiguelRibasBerlese" target="_blank" rel="noreferrer" style={linkBase} onClick={() => setMenuOpen(false)}>GitHub</a>
+      </div>
+    )}
+    </>
   );
 }
