@@ -23,7 +23,7 @@ export default function App() {
   };
 
   return (
-    <div style={{ minWidth: 1280, background: '#0A0A0A' }}>
+    <div style={{ background: '#0A0A0A', overflowX: 'hidden' }}>
       <ParticlesBackground />
       {loading && <LoadingScreen onDone={handleLoaderDone} />}
       <div style={{ position: 'relative', zIndex: 1 }}>

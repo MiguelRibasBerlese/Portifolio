@@ -62,12 +62,12 @@ export default function Stack() {
     <section
       id="stack"
       ref={sectionRef}
-      style={{ padding: '96px 64px', maxWidth: 1180, boxSizing: 'border-box' }}
+      style={{ padding: 'clamp(64px,14vw,96px) clamp(20px,6vw,64px)', maxWidth: 1180, boxSizing: 'border-box' }}
     >
-      <h2 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, fontSize: 40, letterSpacing: '-0.01em', margin: '0 0 56px' }}>
+      <h2 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, fontSize: 'clamp(28px,5vw,40px)', letterSpacing: '-0.01em', margin: '0 0 56px' }}>
         Com o que trabalho
       </h2>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 80, rowGap: 36, maxWidth: 920, minHeight: 300, alignContent: 'start' }}>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-0 md:gap-x-20 gap-y-9" style={{ maxWidth: 920, minHeight: 300, alignContent: 'start' }}>
         {typedRows.map((row, i) => row.visible && (
           <div key={STACK_DATA[i].cat} style={{ display: 'grid', gridTemplateColumns: '110px 1fr', gap: 24, alignItems: 'baseline' }}>
             <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 13, color: '#1ABC9C' }}>{row.cat}</div>

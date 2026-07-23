@@ -68,13 +68,13 @@ export default function Hero({ reveal }) {
   return (
     <header
       id="top"
+      className="grid-cols-1 md:grid-cols-[13fr_7fr] px-5 md:pl-16 md:pr-0 min-h-0 md:min-h-[92vh]"
       style={{
         display: 'grid',
-        gridTemplateColumns: 'minmax(0,13fr) minmax(0,7fr)',
-        gap: 72,
+        gap: 48,
         alignItems: 'center',
-        minHeight: '92vh',
-        padding: '120px 0 80px 64px',
+        paddingTop: 'clamp(100px,22vw,120px)',
+        paddingBottom: 'clamp(48px,10vw,80px)',
         boxSizing: 'border-box',
       }}
     >
@@ -82,7 +82,7 @@ export default function Hero({ reveal }) {
         <div ref={eyebrowRef} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#888888', marginBottom: 28 }}>
           Engenheiro de Software · Ribeirão Preto, BR
         </div>
-        <h1 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, fontSize: 72, lineHeight: 1.05, letterSpacing: '-0.02em', margin: 0, maxWidth: 820 }}>
+        <h1 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, fontSize: 'clamp(38px,7vw,72px)', lineHeight: 1.05, letterSpacing: '-0.02em', margin: 0, maxWidth: 820 }}>
           {H1_WORDS.map((word, i) => (
             <Fragment key={word}>
               <span
@@ -99,7 +99,7 @@ export default function Hero({ reveal }) {
         <p ref={subRef} style={{ fontSize: 18, lineHeight: 1.65, color: '#888888', maxWidth: 540, margin: '0 0 44px' }}>
           Co-fundador da NexMint Labs. Full-stack developer. Resolvo problemas complexos com arquitetura limpa e IA.
         </p>
-        <div ref={ctasRef} style={{ display: 'flex', gap: 16 }}>
+        <div ref={ctasRef} style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
           <a href="#projetos" style={verCtaStyle} {...verCtaHandlers}>Ver projetos</a>
           <a href="https://github.com/MiguelRibasBerlese" target="_blank" rel="noreferrer" style={ghCtaStyle} {...ghCtaHandlers}>GitHub</a>
         </div>
@@ -108,7 +108,7 @@ export default function Hero({ reveal }) {
           <span>{repos} repos · 4 projetos em produção</span>
         </div>
       </div>
-      <div ref={photoRef} style={{ position: 'relative', maxWidth: 400, justifySelf: 'end', marginRight: 140 }}>
+      <div ref={photoRef} className="justify-self-center md:justify-self-end mr-0 md:mr-[140px]" style={{ position: 'relative', maxWidth: 'min(400px,100%)' }}>
         <div style={{ position: 'absolute', top: 16, left: 16, right: -16, bottom: -16, border: '1px solid rgba(26,188,156,0.35)', borderRadius: 8 }} />
         <div style={{ position: 'relative', background: '#111111', border: '1px solid #2A2A2A', borderRadius: 8, padding: 12 }}>
           <div style={{ position: 'relative', borderRadius: 4, overflow: 'hidden' }}>

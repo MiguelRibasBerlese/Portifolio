@@ -16,15 +16,15 @@ export default function Contact() {
   return (
     <footer
       id="contato"
-      style={{ padding: '112px 64px 80px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}
+      style={{ padding: 'clamp(72px,18vw,112px) clamp(20px,6vw,64px) clamp(56px,10vw,80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}
     >
-      <h2 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, fontSize: 60, letterSpacing: '-0.02em', margin: '0 0 20px' }}>
+      <h2 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, fontSize: 'clamp(32px,8vw,60px)', letterSpacing: '-0.02em', margin: '0 0 20px' }}>
         Vamos conversar.
       </h2>
       <p style={{ fontSize: 18, color: '#888888', margin: '0 0 48px' }}>
         Aberto para projetos, parcerias e oportunidades.
       </p>
-      <div style={{ display: 'flex', gap: 40, marginBottom: 96, justifyContent: 'center' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(20px,6vw,40px)', marginBottom: 'clamp(56px,12vw,96px)', justifyContent: 'center' }}>
         <ContactLink href="mailto:miguelberlese14@gmail.com">Email</ContactLink>
         <ContactLink href="https://linkedin.com/in/miguel-ribas-berlese-2927b0339" target="_blank">LinkedIn</ContactLink>
         <ContactLink href="https://github.com/MiguelRibasBerlese" target="_blank">GitHub</ContactLink>
