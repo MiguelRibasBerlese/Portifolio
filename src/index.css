@@ -1,27 +1,56 @@
 @import "tailwindcss";
 
-html {
-  scroll-behavior: smooth;
+/* Design direction lock — Warp (warp.dev) editorial dark devtool.
+   Profundidade só por degrau de background: canvas -> surface -> surface-hi.
+   Nunca sombra, nunca gradiente. */
+@theme {
+  --color-canvas: #121212;
+  --color-surface: #1e1e1d;
+  --color-surface-hi: #353534;
+  --color-ink: #faf9f6;
+  --color-dim: #afaeac;
+  --color-mute: #868684;
+  --color-accent: #799c92;
+
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
-html, body, #root {
-  margin: 0;
-  padding: 0;
-  background: #0A0A0A;
-  min-height: 100%;
-}
+/* Em @layer base: fora de layer, `a { color: inherit }` venceria toda
+   utility text-* do Tailwind e apagaria os links. */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
 
-body {
-  font-family: 'Inter', sans-serif;
-  color: #FFFFFF;
-  -webkit-font-smoothing: antialiased;
-}
+  html,
+  body,
+  #root {
+    margin: 0;
+    padding: 0;
+    background: var(--color-canvas);
+  }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+  body {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
 
-::selection {
-  background: rgba(26, 188, 156, 0.25);
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  ::selection {
+    background: rgb(121 156 146 / 0.3);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
 }

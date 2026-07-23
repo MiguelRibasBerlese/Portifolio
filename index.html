@@ -2,16 +2,79 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Miguel Ribas Berlese — Engenheiro de Software</title>
-    <meta name="description" content="Co-fundador da NexMint Labs. Full-stack developer. Resolvo problemas complexos com arquitetura limpa e IA." />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#121212" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href="https://miguelberlese.com/" />
+    <link rel="preload" as="image" href="/miguel.webp" fetchpriority="high" />
+
+    <title>Miguel Ribas Berlese — Full-stack Developer & Co-fundador da NexMint Labs</title>
+    <meta
+      name="description"
+      content="Co-fundador da NexMint Labs e full-stack developer em Ribeirão Preto. Construo SaaS e produtos sob medida com Next.js, NestJS, PostgreSQL e IA."
+    />
+    <meta name="author" content="Miguel Ribas Berlese" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Miguel Ribas Berlese" />
+    <meta property="og:url" content="https://miguelberlese.com/" />
+    <meta property="og:title" content="Miguel Ribas Berlese — Full-stack Developer & Co-fundador da NexMint Labs" />
+    <meta
+      property="og:description"
+      content="Construo SaaS e produtos sob medida com Next.js, NestJS, PostgreSQL e IA. Arquitetura limpa, produto em produção."
+    />
+    <meta property="og:image" content="https://miguelberlese.com/og.jpg" />
+    <meta property="og:image:alt" content="Retrato de Miguel Ribas Berlese" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Miguel Ribas Berlese — Full-stack Developer" />
+    <meta
+      name="twitter:description"
+      content="Co-fundador da NexMint Labs. Construo SaaS e produtos sob medida com arquitetura limpa e IA."
+    />
+    <meta name="twitter:image" content="https://miguelberlese.com/og.jpg" />
+
+    <!-- Fontes sem bloqueio de render: carregam como print, promovidas a all no load. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&family=JetBrains+Mono:wght@400&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&family=JetBrains+Mono:wght@400&display=swap"
+      />
+    </noscript>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Miguel Ribas Berlese",
+        "jobTitle": "Full-stack Developer",
+        "url": "https://miguelberlese.com/",
+        "worksFor": { "@type": "Organization", "name": "NexMint Labs", "url": "https://nexmintlab.com" },
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Ribeirão Preto",
+          "addressRegion": "SP",
+          "addressCountry": "BR"
+        },
+        "sameAs": [
+          "https://github.com/MiguelRibasBerlese",
+          "https://linkedin.com/in/miguel-ribas-berlese-2927b0339",
+          "https://instagram.com/nexmint__"
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
