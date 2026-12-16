@@ -1,10 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { SERVICES } from '../data';
+import { semMovimento } from './motion';
+import { Reveal } from './ui';
 
-/* Esquema da oferta: o que já foi provado (esquerda) entra na NexMint
-   (centro), e sai como o que o cliente recebe (direita). Linhas em cotovelo,
-   finas, medidas do DOM e desenhadas uma única vez quando a seção entra na
-   tela. Nada fica piscando: parece planta técnica, não vitrine de efeitos. */
+/* Esquema da oferta no estilo do Gateway Flow (mengto): curvas pontilhadas saem de
+   cada prova à esquerda e convergem na NexMint, no centro; do centro saem para o que
+   o cliente recebe, à direita. Partículas correm pelas curvas: entram pela esquerda,
+   passam pelo centro e chegam à direita. Sem card: o centro é só tipografia, como
+   as outras seções. Canvas com as posições medidas do DOM; o desenho só roda com a
+   seção na tela e fica parado com movimento reduzido. No celular vira lista. */
 
 const BASE = [
   { name: 'UmbraView', proof: '1º de 15 no NASA Space Apps' },
@@ -13,126 +17,189 @@ const BASE = [
   { name: 'Linka', proof: 'Sites e automações para clientes' },
 ];
 
-type Seg = { d: string; len: number; dots: [number, number][] };
+type P = { x: number; y: number };
+type Curva = { p0: P; p1: P; p2: P; p3: P; forte: boolean; ponta?: P; parts: { t: number; v: number }[] };
+
+const bez = (t: number, c: Curva): P => {
+  const u = 1 - t;
+  return {
+    x: u ** 3 * c.p0.x + 3 * u ** 2 * t * c.p1.x + 3 * u * t ** 2 * c.p2.x + t ** 3 * c.p3.x,
+    y: u ** 3 * c.p0.y + 3 * u ** 2 * t * c.p1.y + 3 * u * t ** 2 * c.p2.y + t ** 3 * c.p3.y,
+  };
+};
 
 export default function Connections() {
   const box = useRef<HTMLDivElement>(null);
+  const tela = useRef<HTMLCanvasElement>(null);
   const core = useRef<HTMLDivElement>(null);
   const ins = useRef<(HTMLLIElement | null)[]>([]);
   const outs = useRef<(HTMLLIElement | null)[]>([]);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  const [segs, setSegs] = useState<Seg[]>([]);
-  const [on, setOn] = useState(false);
-
-  const medir = useCallback(() => {
-    const c = box.current?.getBoundingClientRect();
-    const k = core.current?.getBoundingClientRect();
-    if (!c || !k || window.innerWidth < 1024) {
-      setSegs([]);
-      return;
-    }
-    const cy = k.top - c.top + k.height / 2;
-    const kl = k.left - c.left;
-    const kr = k.right - c.left;
-    const novos: Seg[] = [];
-    ins.current.forEach((el) => {
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const x = r.right - c.left + 12;
-      const y = r.top - c.top + r.height / 2;
-      const bus = x + (kl - x) / 2;
-      novos.push({
-        d: `M ${x},${y} H ${bus} V ${cy} H ${kl}`,
-        len: Math.abs(bus - x) + Math.abs(cy - y) + Math.abs(kl - bus),
-        dots: [[x, y]],
-      });
-    });
-    outs.current.forEach((el) => {
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const x = r.left - c.left - 14;
-      const y = r.top - c.top + r.height / 2;
-      const bus = kr + (x - kr) / 2;
-      novos.push({
-        d: `M ${kr},${cy} H ${bus} V ${y} H ${x}`,
-        len: Math.abs(bus - kr) + Math.abs(y - cy) + Math.abs(x - bus),
-        dots: [[x, y]],
-      });
-    });
-    novos.push({ d: '', len: 0, dots: [[kl, cy], [kr, cy]] });
-    setSize({ w: c.width, h: c.height });
-    setSegs(novos);
-  }, []);
 
   useEffect(() => {
+    const el = box.current;
+    const cv = tela.current;
+    const ctx = cv?.getContext('2d');
+    if (!el || !cv || !ctx) return;
+    const parado = semMovimento();
+    let curvas: Curva[] = [];
+    let w = 0;
+    let h = 0;
+    let raf = 0;
+    let visivel = false;
+    let entrada = 0; // 0 → 1: as curvas se desenham na primeira vez que a seção aparece
+
+    const medir = () => {
+      const c = el.getBoundingClientRect();
+      const k = core.current?.getBoundingClientRect();
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      w = c.width;
+      h = c.height;
+      cv.width = w * dpr;
+      cv.height = h * dpr;
+      cv.style.width = `${w}px`;
+      cv.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      curvas = [];
+      if (!k || innerWidth < 1024) return;
+      const cy = k.top - c.top + k.height / 2;
+      const kl = k.left - c.left - 18;
+      const kr = k.right - c.left + 18;
+      const parts = (n: number, base: number) =>
+        Array.from({ length: n }, () => ({ t: Math.random(), v: base + Math.random() * base }));
+
+      // Curvas de fundo: vêm das bordas e convergem no centro, como no original.
+      for (let i = 0; i < 26; i++) {
+        const esq = i % 2 === 0;
+        const y0 = (i / 26) * h * 1.3 - h * 0.15;
+        const x0 = esq ? 0 : w;
+        const x3 = esq ? kl : kr;
+        curvas.push({
+          p0: { x: x0, y: y0 },
+          p1: { x: x0 + (x3 - x0) * 0.45, y: y0 },
+          p2: { x: x0 + (x3 - x0) * 0.8, y: cy },
+          p3: { x: x3, y: cy },
+          forte: false,
+          parts: parts(1, 0.05),
+        });
+      }
+      // Curvas de cada item: provas → centro, centro → entregas.
+      ins.current.forEach((li) => {
+        if (!li) return;
+        const r = li.getBoundingClientRect();
+        const p0 = { x: r.right - c.left + 10, y: r.top - c.top + r.height / 2 };
+        curvas.push({
+          p0,
+          p1: { x: p0.x + (kl - p0.x) * 0.5, y: p0.y },
+          p2: { x: p0.x + (kl - p0.x) * 0.55, y: cy },
+          p3: { x: kl, y: cy },
+          forte: true,
+          ponta: p0,
+          parts: parts(2, 0.12),
+        });
+      });
+      outs.current.forEach((li) => {
+        if (!li) return;
+        const r = li.getBoundingClientRect();
+        const p3 = { x: r.left - c.left - 12, y: r.top - c.top + r.height / 2 };
+        curvas.push({
+          p0: { x: kr, y: cy },
+          p1: { x: kr + (p3.x - kr) * 0.45, y: cy },
+          p2: { x: kr + (p3.x - kr) * 0.5, y: p3.y },
+          p3,
+          forte: true,
+          ponta: p3,
+          parts: parts(2, 0.12),
+        });
+      });
+    };
+
+    const desenhar = (dt: number) => {
+      ctx.clearRect(0, 0, w, h);
+      if (!curvas.length) return;
+      entrada = parado ? 1 : Math.min(1, entrada + dt * 0.7);
+      for (const c of curvas) {
+        // Traço pontilhado revelado da origem ao destino durante a entrada.
+        ctx.save();
+        ctx.beginPath();
+        const passos = 40;
+        const ate = Math.ceil(passos * entrada);
+        for (let s = 0; s <= ate; s++) {
+          const p = bez(Math.min(1, s / passos), c);
+          if (s === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.setLineDash(c.forte ? [2, 4] : [1, 5]);
+        ctx.lineWidth = c.forte ? 1.2 : 1;
+        ctx.strokeStyle = c.forte ? 'rgba(0, 184, 170, 0.55)' : 'rgba(163, 174, 172, 0.22)';
+        ctx.stroke();
+        ctx.restore();
+
+        if (entrada < 1) continue;
+        for (const p of c.parts) {
+          if (!parado) p.t += p.v * dt;
+          if (p.t > 1) p.t -= 1;
+          const q = bez(p.t, c);
+          const tam = c.forte ? 3 : 2;
+          ctx.fillStyle = c.forte ? 'rgba(69, 227, 211, 0.95)' : 'rgba(241, 245, 244, 0.45)';
+          ctx.fillRect(q.x - tam / 2, q.y - tam / 2, tam, tam);
+        }
+      }
+      // Pontas dos itens: quadradinhos como no diagrama anterior.
+      for (const c of curvas) {
+        const ponta = c.ponta;
+        if (!ponta) continue;
+        ctx.fillStyle = '#06080a';
+        ctx.strokeStyle = '#00b8aa';
+        ctx.lineWidth = 1;
+        ctx.fillRect(ponta.x - 2.5, ponta.y - 2.5, 5, 5);
+        ctx.strokeRect(ponta.x - 2.5, ponta.y - 2.5, 5, 5);
+      }
+    };
+
+    let ultimo = performance.now();
+    const tick = (t: number) => {
+      const dt = Math.min(0.05, (t - ultimo) / 1000);
+      ultimo = t;
+      desenhar(dt);
+      raf = visivel && !parado ? requestAnimationFrame(tick) : 0;
+    };
+    const acordar = () => {
+      if (raf) return;
+      ultimo = performance.now();
+      raf = requestAnimationFrame(tick);
+    };
+
     medir();
-    const ro = new ResizeObserver(medir);
-    if (box.current) ro.observe(box.current);
+    const ro = new ResizeObserver(() => {
+      medir();
+      desenhar(0);
+    });
+    ro.observe(el);
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) {
-          setOn(true);
-          io.disconnect();
-        }
+        visivel = e.isIntersecting;
+        if (visivel) acordar();
       },
-      { threshold: 0.35 },
+      { threshold: 0.2 },
     );
-    if (box.current) io.observe(box.current);
+    io.observe(el);
     return () => {
+      cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
     };
-  }, [medir]);
+  }, []);
 
   const col = 'font-mono text-[10.5px] uppercase tracking-[0.14em] text-mute';
 
   return (
     <div
       ref={box}
-      className={`schema relative mb-16 grid gap-10 rounded-2xl border border-line bg-surface/40 p-6 md:p-10 lg:grid-cols-[1fr_minmax(260px,300px)_1fr] lg:gap-[clamp(48px,6vw,96px)] lg:items-center ${on ? 'is-on' : ''}`}
+      className="relative mb-16 grid gap-12 py-4 lg:grid-cols-[1fr_minmax(240px,280px)_1fr] lg:items-center lg:gap-[clamp(64px,8vw,128px)] lg:py-10"
     >
-      <div aria-hidden className="grid-bg pointer-events-none absolute inset-0 -z-10 rounded-2xl opacity-40" />
+      <canvas ref={tela} aria-hidden className="pointer-events-none absolute inset-0 hidden lg:block" />
 
-      {segs.length > 0 && (
-        <svg
-          aria-hidden
-          className="pointer-events-none absolute inset-0 hidden lg:block"
-          width={size.w}
-          height={size.h}
-          viewBox={`0 0 ${size.w} ${size.h}`}
-        >
-          {segs.map((s, i) =>
-            s.d ? (
-              <path
-                key={i}
-                d={s.d}
-                fill="none"
-                stroke="rgb(0 184 170 / 0.55)"
-                strokeWidth={1}
-                className="schema__line"
-                style={{ strokeDasharray: s.len, strokeDashoffset: s.len, ['--d' as string]: `${0.15 + i * 0.08}s` }}
-              />
-            ) : null,
-          )}
-          {segs.flatMap((s, i) =>
-            s.dots.map(([x, y], j) => (
-              <rect
-                key={`${i}-${j}`}
-                x={x - 2.5}
-                y={y - 2.5}
-                width={5}
-                height={5}
-                fill="#06080a"
-                stroke="#00b8aa"
-                strokeWidth={1}
-                className="schema__dot"
-              />
-            )),
-          )}
-        </svg>
-      )}
-
-      <div>
+      <Reveal className="relative">
         <p className={`${col} mb-4`}>Base comprovada</p>
         <ul className="divide-y divide-line border-y border-line">
           {BASE.map((b, i) => (
@@ -142,34 +209,22 @@ export default function Connections() {
             </li>
           ))}
         </ul>
-      </div>
+      </Reveal>
 
-      <div className="schema__step relative" aria-hidden />
+      <Reveal delay={0.15} className="relative lg:col-start-2 lg:row-start-1">
+        <div ref={core} className="relative text-center">
+          <span aria-hidden className="absolute left-1/2 top-1/2 -z-10 size-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(0_184_170/0.22),transparent)] blur-xl" />
+          <img src="/nexmint-logo.webp" alt="NexMint Labs" width={800} height={107} loading="lazy" className="mx-auto h-5 w-auto" />
+          <p className="mx-auto mt-5 max-w-[16ch] font-display text-[24px] font-medium leading-[1.12] tracking-[-0.03em] text-ink">
+            Sites, sistemas e automação sob medida
+          </p>
+          <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.14em] text-mute">
+            A partir de <span className="text-accent">R$ 1.500</span> · resposta em 1 dia útil
+          </p>
+        </div>
+      </Reveal>
 
-      <div
-        ref={core}
-        className="relative rounded-xl border border-accent/40 bg-canvas p-6 lg:col-start-2 lg:row-start-1"
-      >
-        <span aria-hidden className="absolute left-0 top-0 h-px w-12 bg-accent" />
-        <img src="/nexmint-logo.webp" alt="NexMint Labs" width={800} height={107} loading="lazy" className="h-5 w-auto" />
-        <p className="mt-5 font-display text-[22px] font-medium leading-[1.15] tracking-[-0.025em] text-ink">
-          Sites, sistemas e automação sob medida
-        </p>
-        <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4">
-          <div>
-            <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-mute">A partir de</dt>
-            <dd className="mt-1 font-display text-lg font-medium text-ink">R$ 1.500</dd>
-          </div>
-          <div>
-            <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-mute">Resposta</dt>
-            <dd className="mt-1 font-display text-lg font-medium text-ink">1 dia útil</dd>
-          </div>
-        </dl>
-      </div>
-
-      <div className="schema__step relative" aria-hidden />
-
-      <div className="lg:col-start-3 lg:row-start-1">
+      <Reveal delay={0.3} className="relative lg:col-start-3 lg:row-start-1">
         <p className={`${col} mb-4`}>O que você recebe</p>
         <ul className="divide-y divide-line border-y border-line">
           {SERVICES.map((s, i) => (
@@ -180,7 +235,7 @@ export default function Connections() {
             </li>
           ))}
         </ul>
-      </div>
+      </Reveal>
     </div>
   );
 }

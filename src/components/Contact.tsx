@@ -20,7 +20,7 @@ export default function Contact() {
         }
       />
 
-      <div className="mx-auto max-w-[1200px] px-5 pb-24 md:px-10 md:pb-32">
+      <div className="mx-auto max-w-[1200px] px-5 pb-24 pt-16 md:px-10 md:pb-32 md:pt-28">
         <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-16">
           <div>
             <Reveal>
