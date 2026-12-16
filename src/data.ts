@@ -60,6 +60,22 @@ export const CASES: Case[] = [
     ],
   },
   {
+    id: 'vitacare',
+    name: 'VitaCare',
+    kind: 'Front-end, em equipe',
+    status: 'TCC · 14 casos de uso homologados',
+    headline: 'Acompanhamento de pacientes crônicos e idosos para clínicas e cuidadores.',
+    problem:
+      'Os dados do paciente ficam espalhados entre papel, caderno e WhatsApp: remédio e registro são esquecidos e não existe histórico confiável. Na pesquisa com 73 respondentes, 85% dos profissionais testariam o sistema e 65% pagariam por ele.',
+    role:
+      'No front-end, com o Enzo, fui o dono da integração com a API de três partes: pacientes, acompanhamento (formulários, visitas e anexos) e medicação com alertas e notificações, ligando 18 rotas só nesta última. A edição de paciente envia só o que mudou, para não sobrescrever o responsável que outra pessoa trocou, e a busca por CPF saiu da URL por ser dado sensível. Em cada bloco escrevi o desenho antes, os testes antes do código e conferi no celular e em 1920 px. O back-end e a infraestrutura são do Mateus.',
+    result:
+      'PWA vendido por assinatura (R$ 499 e R$ 1.990 por mês), com cerca de 3 mil testes automatizados, os 14 casos de uso homologados de ponta a ponta e o teste de carga (50 usuários e 1.000 pacientes num único núcleo) sem nenhum erro de servidor.',
+    stack: ['React', 'MUI', 'TypeScript', 'NestJS', 'PostgreSQL', 'Redis', 'Docker'],
+    figure: { k: '3 mil', v: 'testes automatizados no sistema' },
+    links: [],
+  },
+  {
     id: 'mintboard',
     name: 'MintBoard',
     kind: 'SaaS próprio da NexMint',
@@ -116,6 +132,11 @@ export const TIMELINE = [
     when: '2026',
     title: '1º lugar · NASA Space Apps Challenge, Ribeirão Preto',
     text: 'UmbraView: 1º entre 15 projetos e Global Nominee para o julgamento da NASA. Interface, testes, vídeo e pitch.',
+  },
+  {
+    when: '2026',
+    title: 'TCC · VitaCare',
+    text: 'PWA para acompanhar pacientes crônicos e idosos. Fiz a integração do front-end com a API em pacientes, acompanhamento e medicação com alertas.',
   },
   {
     when: 'Antes',
