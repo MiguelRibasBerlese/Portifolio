@@ -11,15 +11,17 @@ import { atraso, semMovimento } from './motion';
 /** Atraso de entrada. O escalonamento é do CSS; daqui só sai o número. */
 
 
-/** Um observer pra página inteira em vez de um por elemento. Marca `.is-in` e
-    solta o alvo: entrada é uma vez só, não vale ficar observando. */
+/** Um observer pra página inteira em vez de um por elemento. Marca `data-in` e
+    solta o alvo: entrada é uma vez só, não vale ficar observando. Atributo e não
+    classe: o React reescreve className em todo re-render (aba ativa, hover) e
+    apagava a marca, deixando o elemento invisível. */
 export function MotionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
           if (!e.isIntersecting) continue;
-          e.target.classList.add('is-in');
+          e.target.setAttribute('data-in', '');
           io.unobserve(e.target);
         }
       },
