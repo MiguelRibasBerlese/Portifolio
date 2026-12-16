@@ -68,7 +68,7 @@ export default function UmbraViewPage() {
             aria-hidden
             viewBox="0 0 1200 520"
             preserveAspectRatio="xMidYMax slice"
-            className="umbra-limb pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[70%] w-full"
+            className="umbra-limb pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[clamp(190px,22vw,320px)] w-full"
           >
             <defs>
               <linearGradient id="limb" x1="0" x2="1">
@@ -86,7 +86,7 @@ export default function UmbraViewPage() {
             <path d="M -40 490 Q 600 300 1240 490" fill="none" stroke="url(#limb)" strokeWidth="0.6" strokeOpacity="0.5" pathLength={1} />
             <circle className="umbra-sun" r="26" fill="url(#sol)" />
           </svg>
-          <div className="relative mx-auto max-w-[1280px] px-5 pt-28 pb-24 md:px-10 md:pt-36 md:pb-32">
+          <div className="relative mx-auto max-w-[1280px] px-5 pt-28 pb-[clamp(170px,20vw,300px)] md:px-10 md:pt-36">
             <Reveal load>
               <a href="/#projeto-umbraview" className="inline-flex min-h-11 items-center gap-2 text-sm text-mute transition-colors hover:text-ink">
                 <span aria-hidden>←</span> Todos os projetos
