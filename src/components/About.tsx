@@ -1,26 +1,32 @@
 import { LINKS, TIMELINE, WA_RECRUTADOR } from '../data';
-import { Eyebrow, Reveal, SplitWords, Spotlight } from './ui';
+import { Btn, Reveal } from './ui';
 import { reveal } from './motion';
 
 export default function About() {
   return (
     <section id="trajetoria" className="seam relative">
       <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-10 md:py-28">
+        {/* Lâmpada: o feixe abre quando a seção entra e ilumina a frase. */}
+        <div data-reveal="view" className="lamp relative isolate -mx-5 mb-16 flex flex-col items-center overflow-hidden px-5 pt-36 md:-mx-10 md:px-10 text-center md:mb-24 md:pt-44">
+          <div aria-hidden className="lamp__light">
+            <span className="lamp__cone lamp__cone--l" />
+            <span className="lamp__cone lamp__cone--r" />
+            <span className="lamp__glow" />
+            <span className="lamp__core" />
+            <span className="lamp__bar" />
+          </div>
+          <p className="relative font-mono text-[11px] uppercase tracking-[0.16em] text-accent">Trajetória</p>
+          <h2
+            aria-label="Software só vale o que resolve. O resto é decoração."
+            className="lamp__title relative mt-5 max-w-[16ch] text-balance font-display text-[clamp(36px,6vw,72px)] font-medium leading-[1.02] tracking-[-0.045em]"
+          >
+            Software só vale o que resolve.{' '}
+            <span className="text-mute">O resto é decoração.</span>
+          </h2>
+        </div>
+
         <div className="grid gap-14 lg:grid-cols-[50fr_50fr] lg:gap-20">
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <Reveal>
-              <Eyebrow>Trajetória</Eyebrow>
-            </Reveal>
-            <h2
-              aria-label="Software só vale o que resolve. O resto é decoração."
-              className="mb-8 max-w-[18ch] text-[clamp(30px,4.6vw,48px)] font-medium leading-[1.08] tracking-[-0.035em]"
-            >
-              <SplitWords text="Software só vale o que resolve." stagger={0.06} />
-              <span className="text-mute">
-                <SplitWords text="O resto é decoração." delay={0.3} stagger={0.06} />
-              </span>
-            </h2>
-
             <Reveal delay={0.1} blur>
               <div className="max-w-[58ch] space-y-5 text-base leading-[1.7] text-dim">
                 <p>
@@ -37,31 +43,16 @@ export default function About() {
             </Reveal>
 
             <Reveal delay={0.2}>
-              <div className="mt-9 flex flex-wrap gap-3">
-                <a
-                  href={WA_RECRUTADOR}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-canvas transition-colors hover:bg-white"
-                >
+              <div className="mt-9 flex flex-wrap gap-x-4 gap-y-5">
+                <Btn href={WA_RECRUTADOR}>
                   Conversar sobre uma vaga <span aria-hidden>→</span>
-                </a>
-                <a
-                  href={LINKS.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-3 text-sm text-ink transition-colors hover:border-accent hover:text-accent"
-                >
-                  LinkedIn <span aria-hidden>↗</span>
-                </a>
-                <a
-                  href={LINKS.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-3 text-sm text-ink transition-colors hover:border-accent hover:text-accent"
-                >
-                  GitHub <span aria-hidden>↗</span>
-                </a>
+                </Btn>
+                <Btn href={LINKS.linkedin} variant="ghost">
+                  LinkedIn ↗
+                </Btn>
+                <Btn href={LINKS.github} variant="ghost">
+                  GitHub ↗
+                </Btn>
               </div>
             </Reveal>
           </div>
@@ -78,13 +69,11 @@ export default function About() {
                 >
                   <span className="size-[5px] rounded-full bg-accent" />
                 </span>
-                <Spotlight flow className="rounded-2xl">
-                  <div className="rounded-2xl border border-line bg-surface p-5 md:p-6">
+                <div className="rounded-2xl border border-line bg-surface p-5 transition-colors duration-500 hover:border-accent/40 md:p-6">
                     <p className="mb-2 font-mono text-xs uppercase tracking-[0.06em] text-accent">{t.when}</p>
                     <h3 className="mb-2 text-lg font-medium leading-snug tracking-[-0.01em]">{t.title}</h3>
                     <p className="text-sm leading-[1.6] text-dim">{t.text}</p>
-                  </div>
-                </Spotlight>
+                </div>
               </li>
             ))}
           </ol>

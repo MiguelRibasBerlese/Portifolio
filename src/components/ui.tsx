@@ -248,3 +248,41 @@ export function Eyebrow({ children }: { children: ReactNode }) {
     </p>
   );
 }
+
+/* Botão de camadas: sombra dura que "afunda" no hover e um disco de anéis
+   que gira devagar e varre o botão da esquerda pra direita. Diferente do
+   original, o texto continua visível no hover: botão que some o próprio
+   rótulo na hora do clique custa conversão. */
+type BtnProps = {
+  href: string;
+  children: ReactNode;
+  variant?: 'primary' | 'ghost';
+  external?: boolean;
+  className?: string;
+  onClick?: () => void;
+};
+
+export function Btn({ href, children, variant = 'primary', external, className = '', onClick }: BtnProps) {
+  const ext = external ?? /^https?:/.test(href);
+  return (
+    <a
+      href={href}
+      onClick={onClick}
+      target={ext ? '_blank' : undefined}
+      rel={ext ? 'noreferrer' : undefined}
+      className={`btn btn--${variant} group ${className}`}
+    >
+      <svg aria-hidden className="btn__disk" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="50" className="btn__r1" />
+        <circle cx="50" cy="50" r="42" className="btn__r2" />
+        <circle cx="50" cy="50" r="34" className="btn__r3" />
+        <circle cx="50" cy="50" r="26" className="btn__r4" />
+        <path
+          d="M50 30 L55.5 44.5 L70 50 L55.5 55.5 L50 70 L44.5 55.5 L30 50 L44.5 44.5 Z"
+          className="btn__star"
+        />
+      </svg>
+      <span className="btn__label">{children}</span>
+    </a>
+  );
+}

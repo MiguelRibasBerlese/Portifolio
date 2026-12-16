@@ -14,7 +14,7 @@ export const LINKS = {
   github: 'https://github.com/MiguelRibasBerlese',
   linkedin: 'https://linkedin.com/in/miguel-ribas-berlese-2927b0339',
   email: 'mailto:miguelberlese14@gmail.com',
-  instagram: 'https://instagram.com/nexmint__',
+  instagram: 'https://instagram.com/nexmint_',
   nexmint: 'https://nexmintlab.com',
 };
 
@@ -127,11 +127,41 @@ export const TIMELINE = [
 ];
 
 export const STACK = [
-  { layer: 'Interface', items: ['React 19', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Vite'] },
-  { layer: 'Servidor', items: ['Node.js', 'NestJS', 'Python', 'APIs REST'] },
-  { layer: 'Dados', items: ['PostgreSQL', 'Prisma', 'SQL', 'Neon'] },
-  { layer: 'IA e automação', items: ['Claude API', 'LLMs', 'n8n', 'Claude Code'] },
-  { layer: 'Qualidade e entrega', items: ['TDD', 'Code review', 'GitHub Actions', 'Vercel', 'Stripe'] },
+  {
+    layer: 'Interface',
+    short: 'Interface',
+    level: 92,
+    note: 'UmbraView, Linka, NexMint e este site.',
+    items: ['React 19', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Vite'],
+  },
+  {
+    layer: 'Servidor',
+    short: 'Servidor',
+    level: 84,
+    note: 'APIs do MintBoard e o pipeline do HubML.',
+    items: ['Node.js', 'NestJS', 'Python', 'APIs REST'],
+  },
+  {
+    layer: 'Dados',
+    short: 'Dados',
+    level: 78,
+    note: 'Multi-tenant no MintBoard, catálogo no HubML.',
+    items: ['PostgreSQL', 'Prisma', 'SQL', 'Neon'],
+  },
+  {
+    layer: 'IA e automação',
+    short: 'IA',
+    level: 88,
+    note: 'Claude API em produção e fluxos com n8n.',
+    items: ['Claude API', 'LLMs', 'n8n', 'Claude Code'],
+  },
+  {
+    layer: 'Qualidade e entrega',
+    short: 'Entrega',
+    level: 82,
+    note: 'Teste antes do código e deploy automático.',
+    items: ['TDD', 'Code review', 'GitHub Actions', 'Vercel', 'Stripe'],
+  },
 ];
 
 /** O que a NexMint promete em público. Mesmos termos dos Reels: quem chega
@@ -161,12 +191,28 @@ export const SERVICES = [
   },
 ];
 
+/** Mesmo passo a passo do site da NexMint: quem vem de lá reconhece. */
 export const PROCESS = [
-  { step: 'Escopo', text: 'Reunião grátis para entender o negócio e fechar o que entra.' },
-  { step: 'Design', text: 'Você vê e aprova o visual antes de qualquer linha de código.' },
-  { step: 'Desenvolvimento', text: 'Atualização toda semana. Nada avança sem o seu ok.' },
-  { step: 'Testes', text: 'Celular, computador e velocidade conferidos junto com você.' },
-  { step: 'Lançamento', text: 'Site no ar, treinamento do painel e 1 ano de ajustes.' },
+  {
+    when: '30 min',
+    step: 'Conversa de verdade',
+    text: 'Entendo o problema real, não só o que você acha que precisa. Por chamada ou WhatsApp, direto com um sócio.',
+  },
+  {
+    when: '48 horas',
+    step: 'Escopo fechado',
+    text: 'Você recebe escopo claro, prazo realista e preço fechado. Sem letra miúda, sem taxa que aparece depois.',
+  },
+  {
+    when: '~8 semanas',
+    step: 'Código, do zero',
+    text: 'Entregas semanais que você vê funcionando. Nada de arrastar bloco: o site é escrito em cima de como o seu negócio vende.',
+  },
+  {
+    when: '+ 1 ano',
+    step: 'No ar, com suporte',
+    text: 'Deploy, treinamento e um ano de suporte incluso. O repositório fica no seu nome: o código é seu.',
+  },
 ];
 
 /** Bastidores do NASA Space Apps 2026. Fotos e vídeo da própria equipe. */

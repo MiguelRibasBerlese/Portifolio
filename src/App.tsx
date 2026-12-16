@@ -5,6 +5,7 @@ import About from './components/About';
 import NexMint from './components/NexMint';
 import Stack from './components/Stack';
 import Contact from './components/Contact';
+import Footer from './components/Footer';
 import { MotionProvider, ScrollFX } from './components/ui';
 
 export default function App() {
@@ -25,6 +26,7 @@ export default function App() {
           <Contact />
         </div>
       </main>
+      <Footer />
     </MotionProvider>
   );
 }

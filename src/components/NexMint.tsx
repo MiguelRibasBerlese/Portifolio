@@ -1,11 +1,14 @@
 import { LINKS, OFFER, PROCESS, WA_ORCAMENTO } from '../data';
+import { IconCode, IconFileCheck, IconMessageCircle, IconRocket } from '@tabler/icons-react';
 import Connections from './Connections';
 import { reveal } from './motion';
-import { Eyebrow, Reveal, SplitWords } from './ui';
+import { Btn, Eyebrow, Reveal, SplitWords } from './ui';
 
 /* A vitrine comercial. Mesmo tom dos Reels: preço como informação, sem
    "chama no direct" gritado. Quem chegou pelo portfólio já confia no dev;
    aqui ele descobre que pode contratar. */
+const STEP_ICONS = [IconMessageCircle, IconFileCheck, IconCode, IconRocket];
+
 export default function NexMint() {
   return (
     <section id="nexmint" className="seam relative isolate overflow-x-clip">
@@ -60,19 +63,37 @@ export default function NexMint() {
           ))}
         </ul>
 
-        {/* Processo */}
-        <Reveal>
-          <h3 className="mb-8 font-mono text-xs uppercase tracking-[0.08em] text-mute">Como funciona</h3>
-        </Reveal>
-        <ol className="mb-20 grid gap-6 sm:grid-cols-2 lg:grid-cols-5 lg:gap-4">
-          {PROCESS.map((p, i) => (
-            <li key={p.step} {...reveal(i * 0.07)} className="relative border-t border-line pt-5">
-              <span aria-hidden className="absolute -top-px left-0 h-px w-10 bg-accent" />
-              <p className="mb-2 font-display text-lg font-medium tracking-[-0.01em]">{p.step}</p>
-              <p className="text-sm leading-[1.6] text-dim">{p.text}</p>
-            </li>
-          ))}
-        </ol>
+        {/* Processo: mesma linha do tempo do site da NexMint. */}
+        <div className="mb-20 grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+          <Reveal>
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">Como funciona</p>
+            <h3 className="mt-4 max-w-[16ch] font-display text-[clamp(28px,3.6vw,44px)] font-medium leading-[1.05] tracking-[-0.04em]">
+              Como o seu negócio funciona <span className="text-accent">de verdade?</span>
+            </h3>
+            <p className="mt-5 max-w-[42ch] text-[15px] leading-[1.65] text-dim">
+              Não qual cor você quer. Como o seu cliente te encontra, como decide comprar e onde você o perde no
+              caminho. Só depois disso entra a primeira linha de código.
+            </p>
+          </Reveal>
+          <ol className="relative">
+            <span aria-hidden className="absolute bottom-6 left-[19px] top-6 w-px bg-line" />
+            {PROCESS.map((p, i) => {
+              const Icon = STEP_ICONS[i];
+              return (
+                <li key={p.step} {...reveal(i * 0.08)} className="relative grid grid-cols-[40px_1fr] gap-5 pb-9 last:pb-0">
+                  <span className="relative grid size-10 place-items-center rounded-full border border-accent/40 bg-canvas text-accent">
+                    <Icon size={18} stroke={1.6} />
+                  </span>
+                  <div className="pt-1">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">{p.when}</p>
+                    <p className="mt-1.5 font-display text-xl font-medium tracking-[-0.02em] text-ink">{p.step}</p>
+                    <p className="mt-2 max-w-[48ch] text-[15px] leading-[1.6] text-dim">{p.text}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
 
         {/* Chamada final */}
         <Reveal>
@@ -90,14 +111,9 @@ export default function NexMint() {
                 </p>
               </div>
               <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
-                  <a
-                    href={WA_ORCAMENTO}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center justify-center gap-2 rounded-full bg-accent px-7 py-4 font-medium text-canvas transition-colors hover:bg-accent-hi"
-                  >
-                    Pedir orçamento no WhatsApp <span aria-hidden>→</span>
-                  </a>
+                <Btn href={WA_ORCAMENTO}>
+                  Pedir orçamento no WhatsApp <span aria-hidden>→</span>
+                </Btn>
                 <div className="flex gap-3">
                   <a
                     href={LINKS.instagram}
