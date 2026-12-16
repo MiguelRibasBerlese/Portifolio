@@ -1,7 +1,7 @@
 /* Todo o conteúdo do site mora aqui. Trocar um texto, um link ou um número
    não exige abrir componente nenhum. */
 
-export const WHATSAPP = '5516994016174';
+export const WHATSAPP = '5516994026174';
 
 /** Link do WhatsApp já com a mensagem escrita: quem clica não trava na tela
     em branco, e a origem ("portfólio") chega junto pra medir o canal. */
@@ -126,41 +126,55 @@ export const TIMELINE = [
   },
 ];
 
+/** Cada ferramenta com um exemplo real de onde ela entrou. Sem nota de 0 a
+    100: o exemplo diz mais do que a porcentagem. */
 export const STACK = [
   {
     layer: 'Interface',
-    short: 'Interface',
-    level: 92,
-    note: 'UmbraView, Linka, NexMint e este site.',
-    items: ['React 19', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Vite'],
+    tools: [
+      { name: 'React 19', use: 'Painel de janelas de pouso do UmbraView e este portfólio.' },
+      { name: 'Next.js', use: 'Front do MintBoard, com área separada por organização.' },
+      { name: 'TypeScript', use: 'Tipagem estrita de ponta a ponta no MintBoard e no HubML.' },
+      { name: 'Tailwind CSS', use: 'Este site: cores e espaçamentos num único arquivo de tema.' },
+      { name: 'Vite', use: 'Build deste portfólio, que abre rápido até em celular antigo.' },
+    ],
   },
   {
     layer: 'Servidor',
-    short: 'Servidor',
-    level: 84,
-    note: 'APIs do MintBoard e o pipeline do HubML.',
-    items: ['Node.js', 'NestJS', 'Python', 'APIs REST'],
+    tools: [
+      { name: 'NestJS', use: 'API do MintBoard e pipeline do HubML, organizados por domínio.' },
+      { name: 'Node.js', use: 'Base das APIs e dos jobs de publicação do HubML.' },
+      { name: 'Python', use: 'Reprocessei os dados de relevo da NASA para a cena 3D do UmbraView.' },
+      { name: 'APIs REST', use: 'Integração com a API oficial do Mercado Livre no HubML.' },
+    ],
   },
   {
     layer: 'Dados',
-    short: 'Dados',
-    level: 78,
-    note: 'Multi-tenant no MintBoard, catálogo no HubML.',
-    items: ['PostgreSQL', 'Prisma', 'SQL', 'Neon'],
+    tools: [
+      { name: 'PostgreSQL', use: 'Banco do MintBoard, com os dados de cada agência separados.' },
+      { name: 'Prisma', use: 'Modelagem e migrations do MintBoard e do HubML.' },
+      { name: 'SQL', use: 'Consultas de relatório quando o ORM não dá conta sozinho.' },
+      { name: 'Neon', use: 'Postgres gerenciado, sem servidor de banco pra manter.' },
+    ],
   },
   {
     layer: 'IA e automação',
-    short: 'IA',
-    level: 88,
-    note: 'Claude API em produção e fluxos com n8n.',
-    items: ['Claude API', 'LLMs', 'n8n', 'Claude Code'],
+    tools: [
+      { name: 'Claude API', use: 'Automações da rotina de agência dentro do MintBoard.' },
+      { name: 'n8n', use: 'Rotinas manuais da Linka viraram fluxos automáticos.' },
+      { name: 'LLMs', use: 'IA só onde economiza tempo de verdade, conferindo o que ela entrega.' },
+      { name: 'Claude Code', use: 'Par de programação: plano e teste antes, revisão em Pull Request depois.' },
+    ],
   },
   {
     layer: 'Qualidade e entrega',
-    short: 'Entrega',
-    level: 82,
-    note: 'Teste antes do código e deploy automático.',
-    items: ['TDD', 'Code review', 'GitHub Actions', 'Vercel', 'Stripe'],
+    tools: [
+      { name: 'TDD', use: 'Testes escritos antes do código no painel do UmbraView.' },
+      { name: 'Code review', use: 'Toda mudança passa por Pull Request antes de ir pro ar.' },
+      { name: 'GitHub Actions', use: 'Integração contínua do UmbraView a cada push.' },
+      { name: 'Vercel', use: 'Deploy deste site, com uma prévia a cada Pull Request.' },
+      { name: 'Stripe', use: 'Assinaturas do MintBoard com webhooks que não cobram duas vezes.' },
+    ],
   },
 ];
 

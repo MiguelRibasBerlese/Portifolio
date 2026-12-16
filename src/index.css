@@ -740,25 +740,6 @@
   .lamp__cone, .lamp__core, .lamp__bar { transition: none; }
 }
 
-/* --- Radar da stack --------------------------------------------------- */
-.radar__area {
-  fill: rgb(0 184 170 / 0.22);
-  stroke: var(--color-accent);
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-  transform-origin: 160px 160px;
-  transform: scale(0.2);
-  opacity: 0;
-  transition: transform 1.1s var(--ease-expo) 0.3s, opacity 0.6s ease 0.3s;
-}
-.is-in .radar__area {
-  transform: none;
-  opacity: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  .radar__area { transform: none; opacity: 1; transition: none; }
-}
-
 /* --- Cartões de contato ----------------------------------------------- */
 @keyframes cc-in {
   from { opacity: 0; transform: translateX(calc(var(--cc-dir, 1) * 64px)) scale(0.97); filter: blur(6px); }
