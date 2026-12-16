@@ -1,0 +1,175 @@
+/* Todo o conteúdo do site mora aqui. Trocar um texto, um link ou um número
+   não exige abrir componente nenhum. */
+
+export const WHATSAPP = '5516994016174';
+
+/** Link do WhatsApp já com a mensagem escrita: quem clica não trava na tela
+    em branco, e a origem ("portfólio") chega junto pra medir o canal. */
+export const wa = (msg: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+
+export const WA_ORCAMENTO = wa('Olá! Vim pelo portfólio do Miguel e quero um orçamento para um site ou sistema.');
+export const WA_RECRUTADOR = wa('Olá, Miguel! Vi seu portfólio e quero conversar sobre uma vaga.');
+
+export const LINKS = {
+  github: 'https://github.com/MiguelRibasBerlese',
+  linkedin: 'https://linkedin.com/in/miguel-ribas-berlese-2927b0339',
+  email: 'mailto:miguelberlese14@gmail.com',
+  instagram: 'https://instagram.com/nexmint__',
+  nexmint: 'https://nexmintlab.com',
+};
+
+export type Case = {
+  id: string;
+  name: string;
+  kind: string;
+  status: string;
+  headline: string;
+  problem: string;
+  role: string;
+  result: string;
+  stack: string[];
+  links: { label: string; href: string }[];
+  metric?: { value: number; prefix?: string; suffix?: string; label: string };
+};
+
+export const CASES: Case[] = [
+  {
+    id: 'umbraview',
+    name: 'UmbraView',
+    kind: 'Hackathon · equipe de 5',
+    status: '1º lugar regional · NASA Space Apps 2026',
+    headline: 'Onde e quando pousar no polo sul da Lua.',
+    problem:
+      'Escolher um local de pouso no polo sul lunar depende de saber quando o Sol e a Terra ficam acima do horizonte — e isso muda com o relevo de cada cratera.',
+    role:
+      'Desenvolvi o painel de informações em React (janelas de pouso, nascer e pôr do Sol e da Terra) com testes escritos antes do código, refiz os dados de relevo a partir dos arquivos da NASA com Python e medi o desempenho da cena 3D. Quando um integrante saiu, assumi o vídeo, a identidade visual e o pitch.',
+    result:
+      '1º lugar entre 15 projetos na etapa Ribeirão Preto do NASA Space Apps Challenge 2026 e indicação como Global Nominee, para o julgamento global da NASA.',
+    stack: ['React', 'TypeScript', 'Python', 'Cena 3D', 'TDD', 'GitHub Actions'],
+    links: [
+      { label: 'Repositório', href: 'https://github.com/EnzoDaun/umbraview' },
+      { label: 'Vídeo de submissão', href: 'https://youtu.be/GkN_n3TC-Ts' },
+    ],
+  },
+  {
+    id: 'mintboard',
+    name: 'MintBoard',
+    kind: 'SaaS próprio · NexMint Labs',
+    status: 'Beta',
+    headline: 'CRM com preço fixo para agências digitais brasileiras.',
+    problem:
+      'CRMs do mercado cobram por usuário: uma agência de 5 pessoas paga mais a cada contratação, por uma ferramenta pensada para vendas de outro país.',
+    role:
+      'Co-fundei, arquitetei e desenvolvi da modelagem de domínio ao deploy: multi-tenant por organização, assinatura no Stripe com webhooks idempotentes e automações da rotina de agência com a API da Anthropic (Claude).',
+    result: 'Produto próprio em beta, com plano de preço fixo: a conta não sobe a cada pessoa que a agência contrata.',
+    stack: ['Next.js', 'NestJS', 'PostgreSQL', 'Prisma', 'Stripe', 'Claude API'],
+    links: [],
+  },
+  {
+    id: 'hubml',
+    name: 'HubML',
+    kind: 'Sistema interno · em produção',
+    status: 'Em produção',
+    headline: 'Publicação automatizada de produtos no Mercado Livre.',
+    problem:
+      'Cada categoria do Mercado Livre exige atributos diferentes, e as ferramentas prontas quebravam ou inventavam dados para preencher os campos.',
+    role:
+      'Construí um pipeline que mapeia a categoria, valida os atributos obrigatórios contra a API oficial, enriquece o anúncio com dado real e só então publica.',
+    result: 'Catálogo inteiro publicado sem preenchimento manual e sem dado fabricado.',
+    stack: ['NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'API Mercado Livre'],
+    links: [],
+    metric: { value: 960, label: 'produtos publicados' },
+  },
+  {
+    id: 'linka',
+    name: 'Linka Comunicações',
+    kind: 'Experiência · desenvolvedor',
+    status: 'Único dev da empresa',
+    headline: 'Sites de clientes, automações e IA aplicada ao dia a dia.',
+    problem:
+      'Uma agência de comunicação com demanda de sites para clientes e muita tarefa manual repetida no operacional.',
+    role:
+      'Como único desenvolvedor, entreguei sites e landing pages de clientes e automatizei rotinas internas com n8n e LLMs, do levantamento à publicação.',
+    result: 'Sites no ar para clientes da agência e rotinas manuais trocadas por fluxos automáticos.',
+    stack: ['React', 'JavaScript', 'n8n', 'LLMs'],
+    links: [{ label: 'Repositórios no GitHub', href: 'https://github.com/MiguelRibasBerlese?tab=repositories' }],
+  },
+];
+
+export const TIMELINE = [
+  {
+    when: 'Hoje',
+    title: 'Co-fundador e desenvolvedor · NexMint Labs',
+    text: 'Sites, sistemas e SaaS sob medida para pequenas e médias empresas. Do escopo ao deploy.',
+  },
+  {
+    when: '2026',
+    title: '1º lugar · NASA Space Apps Challenge, Ribeirão Preto',
+    text: 'UmbraView: 1º entre 15 projetos e Global Nominee para o julgamento da NASA. Interface, testes, vídeo e pitch.',
+  },
+  {
+    when: 'Antes',
+    title: 'Desenvolvedor · Linka Comunicações',
+    text: 'Único desenvolvedor da empresa: sites de clientes, automações com n8n e IA aplicada.',
+  },
+  {
+    when: 'Ago/2027',
+    title: 'Engenharia de Software · UNAERP',
+    text: '8º semestre, com conclusão prevista para agosto de 2027.',
+  },
+];
+
+export const STACK = [
+  { layer: 'Interface', items: ['React 19', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Vite'] },
+  { layer: 'Servidor', items: ['Node.js', 'NestJS', 'Python', 'APIs REST'] },
+  { layer: 'Dados', items: ['PostgreSQL', 'Prisma', 'SQL', 'Neon'] },
+  { layer: 'IA e automação', items: ['Claude API', 'LLMs', 'n8n', 'Claude Code'] },
+  { layer: 'Qualidade e entrega', items: ['TDD', 'Code review', 'GitHub Actions', 'Vercel', 'Stripe'] },
+];
+
+/** O que a NexMint promete em público. Mesmos termos dos Reels: quem chega
+    pelo TikTok reconhece a oferta. */
+export const OFFER = [
+  { k: 'A partir de R$ 1.500', v: 'Site sob medida, escrito do zero. Nada de template igual ao do concorrente.' },
+  { k: 'Reunião de escopo grátis', v: 'Você sai da conversa sabendo o que precisa, quanto custa e em quanto tempo.' },
+  { k: 'O código é seu', v: 'Sem aluguel eterno nem refém de plataforma. O projeto fica no seu nome.' },
+  { k: 'Ajustes por 1 ano', v: 'Mudou um preço, um texto, um horário? A gente ajusta.' },
+];
+
+export const SERVICES = [
+  {
+    title: 'Sites e landing pages',
+    text: 'Presença digital que abre rápido no celular, aparece no Google e leva o cliente direto pro seu WhatsApp.',
+    tag: 'Comércio · serviços · profissionais',
+  },
+  {
+    title: 'Sistemas web e SaaS',
+    text: 'Painéis, CRMs, agendamentos e áreas do cliente feitos para o seu processo, não o contrário.',
+    tag: 'PMEs · operações internas',
+  },
+  {
+    title: 'Automação e IA',
+    text: 'Tarefas repetidas viram fluxo automático. IA onde ela economiza tempo de verdade, não de enfeite.',
+    tag: 'n8n · LLMs · integrações',
+  },
+];
+
+export const PROCESS = [
+  { step: 'Escopo', text: 'Reunião grátis para entender o negócio e fechar o que entra.' },
+  { step: 'Design', text: 'Você vê e aprova o visual antes de qualquer linha de código.' },
+  { step: 'Desenvolvimento', text: 'Atualização toda semana. Nada avança sem o seu ok.' },
+  { step: 'Testes', text: 'Celular, computador e velocidade conferidos junto com você.' },
+  { step: 'Lançamento', text: 'Site no ar, treinamento do painel e 1 ano de ajustes.' },
+];
+
+/** Bastidores do NASA Space Apps 2026. Fotos e vídeo da própria equipe. */
+export const HACKATHON = {
+  video: { src: '/umbraview/bastidores.mp4', poster: '/umbraview/bastidores-poster.webp' },
+  photos: [
+    { src: '/umbraview/ranking-classificacao.webp', w: 459, h: 900, alt: 'Classificação final do julgamento local: UmbraView em 1º lugar entre 15 projetos, como Global Nominee' },
+    { src: '/umbraview/monitores.webp', w: 1200, h: 900, alt: 'Monitores com o código do UmbraView aberto durante a maratona' },
+    { src: '/umbraview/pausa.webp', w: 1200, h: 675, alt: 'Parte da equipe numa pausa durante o hackathon' },
+    { src: '/umbraview/ranking-fase-global.webp', w: 459, h: 900, alt: 'Anúncio oficial: UmbraView vai para a fase global do NASA Space Apps Challenge' },
+    { src: '/umbraview/equipe-reuniao.webp', w: 900, h: 1200, alt: 'Equipe Umbra Team reunida alinhando a entrega' },
+  ],
+};

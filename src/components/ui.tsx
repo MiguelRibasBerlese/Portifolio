@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { atraso, semMovimento } from './motion';
 
 /* Todo o movimento do site é CSS. O JS aqui só faz o que CSS não faz: decidir
    quando um elemento entrou em tela e ler a posição do scroll. Transição,
@@ -8,10 +9,7 @@ import type { CSSProperties, ReactNode } from 'react';
    vinha junto (o TBT no mobile era quase todo dela). */
 
 /** Atraso de entrada. O escalonamento é do CSS; daqui só sai o número. */
-const atraso = (delay: number) => ({ '--d': `${delay}s` }) as CSSProperties;
 
-const semMovimento = () =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Um observer pra página inteira em vez de um por elemento. Marca `.is-in` e
     solta o alvo: entrada é uma vez só, não vale ficar observando. */
@@ -40,7 +38,8 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     rAF: dois handlers separados leem layout duas vezes no mesmo frame. */
 export function ScrollFX() {
   useEffect(() => {
-    const barra = document.getElementById('progresso');
+    // Com scroll-driven animations a barra é CSS puro; o JS só cobre o resto.
+    const barra = CSS.supports('animation-timeline: scroll()') ? null : document.getElementById('progresso');
     const parallax = semMovimento()
       ? []
       : [...document.querySelectorAll<HTMLElement>('[data-parallax]')];
@@ -106,14 +105,6 @@ export function Reveal({
     </div>
   );
 }
-
-/** Props de entrada pra elemento solto (chip, linha, dt) que não vale um
-    wrapper próprio. */
-export const reveal = (delay = 0, from?: 'left') => ({
-  'data-reveal': 'view' as const,
-  'data-from': from,
-  style: atraso(delay),
-});
 
 /** Revelação por palavra atrás de máscara: cada palavra sobe de dentro do
     próprio recorte. Precisa de leading >= 1 no elemento pai, senão o
@@ -196,6 +187,10 @@ export function Spotlight({ children, className }: { children: ReactNode; classN
         aria-hidden
         className="spot__glow pointer-events-none absolute inset-0 -z-10 rounded-[inherit] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
       />
+      <span
+        aria-hidden
+        className="spot__ring pointer-events-none absolute inset-0 z-10 rounded-[inherit] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+      />
       {children}
     </div>
   );
@@ -222,16 +217,29 @@ export function Marquee({ items, reverse = false }: { items: string[]; reverse?:
 
 /** Contagem até o número ao entrar em tela. Escreve em textContent em vez de
     setState: 90 frames de render por um numeral é desperdício. */
-export function Counter({ to, className }: { to: number; className?: string }) {
+export function Counter({
+  to,
+  className,
+  prefix = '',
+  suffix = '',
+}: {
+  to: number;
+  className?: string;
+  prefix?: string;
+  suffix?: string;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (semMovimento()) {
-      el.textContent = String(to);
-      return;
-    }
+    const escreve = (n: number) => {
+      el.textContent = `${prefix}${n}${suffix}`;
+    };
+    // O HTML já nasce com o número final (bom pra quem não roda JS e pra
+    // buscador). Só zera quando vai mesmo animar.
+    if (semMovimento()) return;
+    escreve(0);
 
     let raf = 0;
     const io = new IntersectionObserver(
@@ -242,7 +250,7 @@ export function Counter({ to, className }: { to: number; className?: string }) {
         const passo = (agora: number) => {
           // Mesma curva expo-out do resto do site, à mão.
           const p = Math.min((agora - inicio) / 1600, 1);
-          el.textContent = String(Math.round(to * (1 - (1 - p) ** 3)));
+          escreve(Math.round(to * (1 - (1 - p) ** 3)));
           if (p < 1) raf = requestAnimationFrame(passo);
         };
         raf = requestAnimationFrame(passo);
@@ -255,11 +263,11 @@ export function Counter({ to, className }: { to: number; className?: string }) {
       io.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, [to]);
+  }, [to, prefix, suffix]);
 
   return (
     <span ref={ref} className={className}>
-      0
+      {`${prefix}${to}${suffix}`}
     </span>
   );
 }

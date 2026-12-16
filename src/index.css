@@ -1,37 +1,42 @@
 @import "tailwindcss";
 
-/* Design direction lock — Warp (warp.dev) editorial dark devtool, revisão 2.
-   Base: profundidade por degrau de background (canvas -> surface -> surface-hi).
-   Revisão 2 libera o accent como luz: halo radial no hover de card e traço nos
-   eyebrows. Segue proibida a sombra genérica de caixa. Movimento é a camada
-   principal de acabamento — uma curva só (expo-out), tudo cede a
-   prefers-reduced-motion. */
+/* Direção visual — revisão 3: "vitrine NexMint".
+   O site agora é a mesma marca dos Reels: preto profundo + verde-água
+   (#00B8AA), Space Grotesk nos títulos, Inter no texto, JetBrains Mono nos
+   rótulos. Quem chega pelo TikTok reconhece na hora.
+   Profundidade continua vindo de degrau de fundo e borda de 1px; a luz é o
+   accent (halo, grade, brilho no hover). Sem sombra genérica de caixa. */
 @theme {
-  --color-canvas: #121212;
-  --color-surface: #1e1e1d;
-  --color-surface-hi: #353534;
-  --color-ink: #faf9f6;
-  --color-dim: #afaeac;
-  --color-mute: #868684;
-  --color-accent: #799c92;
+  --color-canvas: #06080a;
+  --color-surface: #0d1114;
+  --color-surface-hi: #151b1f;
+  --color-line: #1e262b;
+  --color-ink: #f1f5f4;
+  --color-dim: #a3aeac;
+  --color-mute: #6b7775;
+  --color-accent: #00b8aa;
+  --color-accent-hi: #45e3d3;
+  --color-accent-deep: #0a6e5c;
 
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  /* Expo-out: arranca rápido e assenta devagar. É o que dá peso "filmado" ao
-     movimento — curva única no site inteiro pra tudo parecer o mesmo objeto. */
+  /* Expo-out: arranca rápido e assenta devagar. Curva única no site inteiro. */
   --ease-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-blink: blink 1.1s steps(1) infinite;
+  --animate-float: float 7s ease-in-out infinite;
 }
 
-/* Em @layer base: fora de layer, `a { color: inherit }` venceria toda
-   utility text-* do Tailwind e apagaria os links. */
 @layer base {
   html {
     scroll-behavior: smooth;
-    /* A trava de estouro horizontal mora aqui, não no body: no body ela cria
-       um scrollport que nunca rola e mata todo `position: sticky` da página.
-       Na raiz o overflow propaga pro viewport e o sticky continua ancorado. */
+    scroll-padding-top: 5rem;
+    /* Trava de estouro horizontal na raiz, não no body: no body ela cria um
+       scrollport que nunca rola e mata todo `position: sticky`. */
     overflow-x: hidden;
+    color-scheme: dark;
   }
 
   html,
@@ -44,9 +49,20 @@
 
   body {
     font-family: var(--font-sans);
-    font-weight: 400;
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   a {
@@ -54,12 +70,16 @@
     text-decoration: none;
   }
 
-  ::selection {
-    background: rgb(121 156 146 / 0.3);
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 
-  /* Uma regra desliga o site inteiro: como todo movimento é transição ou
-     keyframe CSS, não sobra animação em JS pra lembrar de guardar. */
+  ::selection {
+    background: rgb(0 184 170 / 0.3);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -77,13 +97,31 @@
       filter: none !important;
       transform: none !important;
     }
+    .type__line {
+      clip-path: none !important;
+    }
   }
 }
 
 @layer components {
-  /* --- Entrada ---------------------------------------------------------
-     `view` espera o observer marcar .is-in; `load` anima na hora, sem JS —
-     é o que mantém o hero fora do caminho crítico da primeira pintura. */
+  /* --- Pular para o conteúdo (teclado) ------------------------------- */
+  .skip {
+    position: fixed;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    border-radius: 0.5rem;
+    background: var(--color-accent);
+    color: var(--color-canvas);
+    padding: 0.6rem 1rem;
+    font-size: 0.875rem;
+    transition: top 0.2s var(--ease-expo);
+  }
+  .skip:focus {
+    top: 1rem;
+  }
+
+  /* --- Entrada ------------------------------------------------------- */
   [data-reveal='view'] {
     opacity: 0;
     transform: translate3d(var(--rx, 0), var(--ry, 24px), 0);
@@ -92,52 +130,70 @@
       transform 0.75s var(--ease-expo) var(--d, 0s),
       filter 0.75s var(--ease-expo) var(--d, 0s);
   }
-
   [data-reveal='view'][data-blur] {
     filter: blur(8px);
   }
-
   [data-reveal='view'].is-in {
     opacity: 1;
     filter: blur(0);
     transform: none;
   }
-
   [data-from='left'] {
     --rx: -12px;
     --ry: 0;
   }
-
   [data-reveal='load'] {
     animation: reveal-up 0.8s var(--ease-expo) var(--d, 0s) both;
   }
 
-  /* --- Revelação por palavra ------------------------------------------- */
+  /* --- Revelação por palavra ---------------------------------------- */
   .split__mask {
     display: inline-flex;
     overflow: hidden;
-    /* Folga pra máscara não decepar acento e perna de letra. */
     padding-block: 0.08em;
   }
-
   .split__word {
     display: inline-block;
     transform: translateY(115%);
   }
-
   [data-split='view'] .split__word {
     transition: transform 0.9s var(--ease-expo) var(--d, 0s);
   }
-
   [data-split='view'].is-in .split__word {
     transform: none;
   }
-
   [data-split='load'] .split__word {
     animation: word-up 0.9s var(--ease-expo) var(--d, 0s) both;
   }
 
-  /* --- Cursor ----------------------------------------------------------- */
+  /* --- Fundo do hero: grade verde-água que some nas bordas ----------- */
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgb(0 184 170 / 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(0 184 170 / 0.08) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 30%, transparent 75%);
+    animation: grid-pan 24s linear infinite;
+  }
+
+  .text-gradient {
+    background: linear-gradient(100deg, var(--color-ink) 20%, var(--color-accent-hi) 55%, var(--color-accent) 80%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: sheen 8s var(--ease-expo) infinite alternate;
+  }
+
+  /* --- Terminal digitando (CSS puro) ---------------------------------
+     Cada linha é revelada por clip-path em passos: parece digitação, sem
+     JS e sem reflow (clip-path não mexe no layout). */
+  .type__line {
+    clip-path: inset(0 100% 0 0);
+    animation: type 0.9s steps(28, end) var(--d, 0s) forwards;
+  }
+
+  /* --- Cursor ------------------------------------------------------- */
   .magnetic {
     display: inline-block;
     transform: translate3d(var(--mx, 0), var(--my, 0), 0);
@@ -146,37 +202,76 @@
 
   .spot__glow {
     background: radial-gradient(
-      340px circle at var(--sx, -400px) var(--sy, -400px),
-      rgb(121 156 146 / 0.16),
+      380px circle at var(--sx, -400px) var(--sy, -400px),
+      rgb(0 184 170 / 0.16),
       transparent 72%
     );
   }
 
-  /* Ticker: duas cópias da lista deslocadas em -50%, com o gap compensado
-     pra emenda não piscar. Pausa no hover pra dar pra ler. */
+  /* Borda que acende no hover acompanhando o cursor. */
+  .spot__ring {
+    background: radial-gradient(
+      260px circle at var(--sx, -400px) var(--sy, -400px),
+      rgb(69 227 211 / 0.55),
+      transparent 70%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    padding: 1px;
+  }
+
+  /* --- Ticker -------------------------------------------------------- */
   .marquee {
     overflow: hidden;
     mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
   }
-
   .marquee__track {
     display: flex;
     width: max-content;
     gap: 1rem;
     animation: marquee 42s linear infinite;
   }
-
   .marquee__track--rev {
     animation-direction: reverse;
   }
-
   .marquee:hover .marquee__track {
     animation-play-state: paused;
   }
+
+  /* --- Barra de progresso -------------------------------------------
+     Navegador com scroll-driven animations: a barra é 100% CSS, presa à
+     rolagem da página. Sem suporte, o ScrollFX escreve o transform. */
+  @supports (animation-timeline: scroll()) {
+    #progresso {
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  /* --- Cards de case: layout por container, não por viewport ---------
+     O mesmo card vive numa coluna estreita e numa larga; quem decide o
+     arranjo interno é a largura dele, não a da tela. */
+  .case {
+    container-type: inline-size;
+  }
+  .case__body {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @container (min-width: 620px) {
+    .case__body {
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem 2rem;
+    }
+    .case__body > .case__wide {
+      grid-column: 1 / -1;
+    }
+  }
 }
 
-/* Só o que entra sem esperar observer: mesma curva e mesma distância das
-   transições acima, escrito como keyframe pra rodar antes do JS montar. */
 @keyframes reveal-up {
   from {
     opacity: 0;
@@ -196,5 +291,47 @@
 @keyframes marquee {
   to {
     transform: translateX(calc(-50% - 0.5rem));
+  }
+}
+
+@keyframes type {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes grid-pan {
+  to {
+    background-position: 56px 56px;
+  }
+}
+
+@keyframes sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }

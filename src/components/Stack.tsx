@@ -1,22 +1,16 @@
-import { Eyebrow, Marquee, Reveal, reveal } from './ui';
-
-const LAYERS = [
-  { layer: 'Interface', items: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Vite'] },
-  { layer: 'Servidor', items: ['NestJS', 'Node.js'] },
-  { layer: 'Dados', items: ['PostgreSQL', 'Prisma'] },
-  { layer: 'Integrações', items: ['Stripe', 'Anthropic API'] },
-  { layer: 'Infra', items: ['Vercel', 'Railway'] },
-];
+import { STACK as LAYERS } from '../data';
+import { reveal } from './motion';
+import { Eyebrow, Marquee, Reveal } from './ui';
 
 const ALL = LAYERS.flatMap((l) => l.items);
 
 export default function Stack() {
   return (
-    <section id="stack" className="border-t border-surface">
+    <section id="stack" className="border-t border-line">
       <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-10 md:py-28">
         <Reveal blur>
           <Eyebrow>Stack</Eyebrow>
-          <h2 className="mb-12 max-w-[20ch] text-[clamp(32px,5vw,48px)] font-medium leading-[1.1] tracking-[-0.03em]">
+          <h2 className="mb-12 max-w-[20ch] text-[clamp(32px,5vw,52px)] font-medium leading-[1.05] tracking-[-0.04em]">
             Ferramentas que uso em produção.
           </h2>
         </Reveal>
@@ -27,7 +21,7 @@ export default function Stack() {
           {LAYERS.map((l, i) => (
             <div
               key={l.layer}
-              className="grid grid-cols-1 gap-3 border-b border-surface py-6 md:grid-cols-[160px_1fr] md:gap-8"
+              className="grid grid-cols-1 gap-3 border-b border-line py-6 md:grid-cols-[200px_1fr] md:gap-8"
             >
               <dt
                 {...reveal(i * 0.06, 'left')}
@@ -40,7 +34,7 @@ export default function Stack() {
                   <span
                     key={item}
                     {...reveal(i * 0.06 + j * 0.05)}
-                    className="rounded-full bg-surface px-3 py-1.5 font-mono text-[13px] tracking-[-0.01em] text-dim transition-colors duration-300 hover:bg-surface-hi hover:text-accent"
+                    className="rounded-full border border-line bg-surface px-3 py-1.5 font-mono text-[13px] tracking-[-0.01em] text-dim transition-colors duration-300 hover:bg-surface-hi hover:text-accent"
                   >
                     {item}
                   </span>
@@ -52,7 +46,7 @@ export default function Stack() {
       </div>
 
       {/* Decorativo: a lista acessível já está no dl acima, então aria-hidden. */}
-      <div className="border-t border-surface py-8">
+      <div className="border-t border-line py-8">
         <Marquee items={ALL} />
       </div>
     </section>
