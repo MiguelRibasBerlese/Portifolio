@@ -1,153 +1,186 @@
-import { Counter, Eyebrow, Reveal, Spotlight } from './ui';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { CASES } from '../data';
+import { semMovimento } from './motion';
+import { Eyebrow, Reveal, SplitWords } from './ui';
 
-type Project = {
-  name: string;
-  status: string;
-  headline: string;
-  body: string;
-  stack: string[];
-  links: { label: string; href: string }[];
-  metric?: { value: number; label: string };
-  featured?: boolean;
-};
-
-const PROJECTS: Project[] = [
-  {
-    name: 'MintBoard',
-    status: 'Produto próprio · beta ativo',
-    headline: 'CRM SaaS flat-rate para agências digitais brasileiras.',
-    body:
-      'Co-fundei, arquitetei e desenvolvi da modelagem de domínio ao deploy. Backend em NestJS com Prisma sobre PostgreSQL, multi-tenant por organização; frontend em Next.js 14 com App Router e server actions. Billing por assinatura no Stripe com webhooks idempotentes, e automações de rotina de agência via Anthropic API.',
-    stack: ['Next.js 14', 'NestJS', 'PostgreSQL', 'Prisma', 'Stripe', 'Anthropic API'],
-    links: [
-      { label: 'github.com/MiguelRibasBerlese/CRM-SaaS', href: 'https://github.com/MiguelRibasBerlese/CRM-SaaS' },
-      { label: 'mintboard.nexmintlab.com', href: 'https://mintboard.nexmintlab.com' },
-    ],
-    featured: true,
-  },
-  {
-    name: 'HubML',
-    status: 'Em produção · privado',
-    headline: 'Publicação automatizada de produtos no Mercado Livre.',
-    body:
-      'O catálogo exigia mapeamento de categorias, atributos obrigatórios que variam por categoria e validação contra a API do Mercado Livre em escala. As ferramentas prontas quebravam ou fabricavam dados. Construí um pipeline que valida, enriquece e publica cada anúncio com dado real.',
-    stack: ['NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'Mercado Livre API'],
-    links: [],
-    metric: { value: 960, label: 'produtos publicados' },
-  },
-  {
-    name: 'Portfólio NexMint',
-    status: 'Este site · open source',
-    headline: 'Portfólio estático com direção visual travada em design tokens.',
-    body:
-      'React 19 sobre Vite, tipado ponta a ponta. Tailwind v4 com os tokens declarados em @theme — profundidade por degrau de background, um único accent. Movimento sem biblioteca: transição CSS, um IntersectionObserver para a página inteira e tudo cedendo a prefers-reduced-motion.',
-    stack: ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS', 'Vercel'],
-    links: [{ label: 'github.com/MiguelRibasBerlese/Portifolio', href: 'https://github.com/MiguelRibasBerlese/Portifolio' }],
-  },
-  {
-    name: 'Cuidar',
-    status: 'Em desenvolvimento',
-    headline: 'SaaS de gestão de cuidado para pacientes crônicos e idosos.',
-    body:
-      'Prontuário compartilhado entre cuidador, família e equipe clínica, com rotina de medicação e registro de intercorrências.',
-    stack: ['A definir'],
-    links: [],
-  },
-];
-
-function Card({ p }: { p: Project }) {
+function Row({ label, children }: { label: string; children: string }) {
   return (
-    <Spotlight className="h-full rounded-2xl">
-      <article className="flex h-full flex-col rounded-2xl border border-transparent bg-surface p-6 transition-colors duration-500 hover:border-accent/25">
-        <div className="mb-5 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-          <h3 className="text-2xl font-medium tracking-[-0.01em]">{p.name}</h3>
-          <span className="font-mono text-xs uppercase tracking-[0.01em] text-mute">{p.status}</span>
-        </div>
+    <div className="grid gap-1.5 py-4 sm:grid-cols-[110px_1fr] sm:gap-6">
+      <dt className="pt-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-mute">{label}</dt>
+      <dd className="text-[15px] leading-[1.7] text-dim">{children}</dd>
+    </div>
+  );
+}
 
-        <p
-          className={`mb-4 font-medium tracking-[-0.02em] ${
-            p.featured ? 'text-[clamp(24px,3vw,34px)] leading-[1.2]' : 'text-xl leading-[1.35]'
-          }`}
-        >
-          {p.headline}
-        </p>
+/* Leitura guiada pela rolagem: à esquerda, os nomes dos projetos ficam fixos
+   e grandes, e o que está em leitura acende. À direita, cada case abre como um
+   card (a moldura se desenha de cima para baixo) quando chega ao meio da tela,
+   e os que já passaram ou ainda vêm ficam apagados. Clicar num nome leva ao
+   case. No celular, o nome vai em cima de cada case. */
+function CaseList() {
+  const [ativo, setAtivo] = useState(0);
+  const [abertos, setAbertos] = useState<Set<number>>(() => new Set([0]));
+  const blocos = useRef<(HTMLElement | null)[]>([]);
 
-        <p className="mb-8 max-w-[62ch] text-sm leading-[1.6] text-dim">{p.body}</p>
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (es) => {
+        for (const e of es) {
+          if (!e.isIntersecting) continue;
+          const i = Number((e.target as HTMLElement).dataset.i);
+          setAtivo(i);
+          setAbertos((s) => (s.has(i) ? s : new Set(s).add(i)));
+        }
+      },
+      { rootMargin: '-42% 0px -42% 0px' },
+    );
+    blocos.current.forEach((b) => b && io.observe(b));
+    return () => io.disconnect();
+  }, []);
 
-        {p.metric && (
-          <p className="mb-8 flex items-baseline gap-3">
-            <Counter
-              to={p.metric.value}
-              className="font-mono text-[clamp(40px,6vw,56px)] font-medium leading-none tracking-[-0.04em] text-accent"
-            />
-            <span className="font-mono text-xs uppercase tracking-[0.01em] text-mute">{p.metric.label}</span>
-          </p>
-        )}
+  const ir = (i: number) =>
+    blocos.current[i]?.scrollIntoView({ behavior: semMovimento() ? 'auto' : 'smooth', block: 'center' });
 
-        <div className="mt-auto flex flex-wrap gap-2">
-          {p.stack.map((s) => (
-            <span
-              key={s}
-              className="rounded-full border border-surface-hi px-3 py-1 font-mono text-xs tracking-[0.01em] text-mute transition-colors duration-300 hover:border-accent/40 hover:text-accent"
+  return (
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+      <nav aria-label="Projetos" className="hidden lg:block">
+        <ol className="sticky top-[18vh] space-y-1">
+          {CASES.map((c, i) => {
+            const on = ativo === i;
+            return (
+              <li key={c.id}>
+                <button
+                  type="button"
+                  aria-current={on ? 'true' : undefined}
+                  onClick={() => ir(i)}
+                  className="group flex w-full items-baseline gap-4 py-1.5 text-left"
+                >
+                  <span
+                    className={`font-mono text-[11px] tabular-nums transition-colors duration-500 ${on ? 'text-accent' : 'text-mute/60'}`}
+                  >
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span
+                    className={`font-display text-[clamp(40px,4.6vw,68px)] font-medium leading-[1] tracking-[-0.05em] transition-[color,opacity,transform] duration-500 ease-[var(--ease-expo)] ${
+                      on ? 'translate-x-2 text-ink' : 'text-ink/20 group-hover:text-ink/45'
+                    }`}
+                  >
+                    {c.name.split(' ')[0]}
+                    {on && <span className="text-accent">.</span>}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
+      <ul className="space-y-6 lg:space-y-[18vh] lg:py-[8vh]">
+        {CASES.map((c, i) => {
+          const on = ativo === i;
+          const aberto = abertos.has(i);
+          return (
+            <li
+              key={c.id}
+              id={`projeto-${c.id}`}
+              data-i={i}
+              ref={(el) => void (blocos.current[i] = el)}
+              data-aberto={aberto ? '' : undefined}
+              className={`case-card scroll-mt-28 transition-opacity duration-500 ${on ? 'opacity-100' : 'lg:opacity-40'}`}
             >
-              {s}
-            </span>
-          ))}
-        </div>
-
-        {p.links.length > 0 && (
-          <div className="mt-6 flex flex-col gap-2 border-t border-surface-hi pt-5">
-            {p.links.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                target="_blank"
-                rel="noreferrer"
-                className="group/link flex items-center gap-2 font-mono text-xs text-dim transition-colors hover:text-accent"
+              <article
+                className={`rounded-2xl border bg-surface/50 p-6 transition-colors duration-500 md:p-9 ${
+                  on ? 'border-accent/40' : 'border-line'
+                }`}
               >
-                {l.label}
-                <span aria-hidden className="transition-transform duration-300 group-hover/link:translate-x-1">
-                  ↗
-                </span>
-              </a>
-            ))}
-          </div>
-        )}
-      </article>
-    </Spotlight>
+                <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                  <h3 className="font-display text-[clamp(32px,8vw,44px)] font-medium leading-none tracking-[-0.045em] text-ink lg:sr-only">
+                    {c.name.split(' ')[0]}
+                  </h3>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">{c.status}</p>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-mute">{c.kind}</p>
+                </header>
+
+                <p className="case-card__in mt-5 max-w-[30ch] font-display text-[clamp(22px,2.2vw,28px)] font-medium leading-[1.15] tracking-[-0.03em] text-ink">
+                  {c.headline}
+                </p>
+
+                <div className="case-card__in mt-7 flex items-baseline gap-4 border-y border-line/70 py-5" style={{ '--d': '0.08s' } as CSSProperties}>
+                  <p className="font-display text-[clamp(34px,3.4vw,44px)] font-medium leading-[0.9] tracking-[-0.045em] text-accent-hi">
+                    {c.figure.k}
+                  </p>
+                  <p className="max-w-[28ch] text-[13px] leading-snug text-mute">{c.figure.v}</p>
+                </div>
+
+                <dl className="case-card__in divide-y divide-line/70 border-b border-line/70" style={{ '--d': '0.16s' } as CSSProperties}>
+                  <Row label="Problema">{c.problem}</Row>
+                  <Row label="O que eu fiz">{c.role}</Row>
+                  <Row label="Resultado">{c.result}</Row>
+                </dl>
+
+                <div className="case-card__in mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4" style={{ '--d': '0.24s' } as CSSProperties}>
+                  <p className="font-mono text-[12px] leading-relaxed text-mute">
+                    <span className="sr-only">Tecnologias: </span>
+                    {c.stack.join('  /  ')}
+                  </p>
+                  {c.page && (
+                    <a
+                      href={c.page}
+                      className="group/cta inline-flex items-center gap-3 rounded-full border border-accent/50 px-5 py-2.5 text-sm text-ink transition-colors hover:bg-accent hover:text-canvas"
+                    >
+                      Ver o case completo, com fotos e vídeo
+                      <span aria-hidden className="transition-transform group-hover/cta:translate-x-1">→</span>
+                    </a>
+                  )}
+                  {c.links.length > 0 && (
+                    <div className="flex flex-wrap gap-x-5 gap-y-2">
+                      {c.links.map((l) => (
+                        <a
+                          key={l.href}
+                          href={l.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-sm text-ink underline decoration-line underline-offset-[6px] transition-colors hover:text-accent hover:decoration-accent"
+                        >
+                          {l.label} ↗
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </article>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
 export default function Projects() {
-  const featured = PROJECTS.find((p) => p.featured)!;
-  const rest = PROJECTS.filter((p) => !p.featured);
-
   return (
     <section id="projetos" className="mx-auto max-w-[1200px] px-5 py-20 md:px-10 md:py-28">
-      <Reveal blur>
+      <Reveal>
         <Eyebrow>Trabalho selecionado</Eyebrow>
-        <h2 className="mb-12 max-w-[20ch] text-[clamp(32px,5vw,48px)] font-medium leading-[1.1] tracking-[-0.03em]">
-          Produtos em produção, não protótipos.
-        </h2>
       </Reveal>
-
-      {/* O case principal fica preso no topo enquanto os outros passam.
-          `self-start` é obrigatório: item de grid esticado nunca gruda. */}
-      <div className="grid gap-4 md:grid-cols-[45fr_55fr] md:items-start">
-        <div className="md:sticky md:top-24 md:self-start">
-          <Reveal>
-            <Card p={featured} />
-          </Reveal>
-        </div>
-
-        <div className="grid gap-4">
-          {rest.map((p, i) => (
-            <Reveal key={p.name} delay={i * 0.06}>
-              <Card p={p} />
-            </Reveal>
-          ))}
-        </div>
+      <div className="mb-12 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+        <h2
+          aria-label="Produtos em produção, não protótipos."
+          className="max-w-[18ch] text-[clamp(34px,5.4vw,56px)] font-medium leading-[1.02] tracking-[-0.04em]"
+        >
+          <SplitWords text="Produtos em produção," stagger={0.06} />
+          <span className="text-mute">
+            <SplitWords text="não protótipos." delay={0.25} stagger={0.06} />
+          </span>
+        </h2>
+        <Reveal delay={0.2}>
+          <p className="max-w-[40ch] text-sm leading-[1.6] text-dim">
+            Role para abrir cada case: o problema, o que eu fiz e o que mudou depois.
+          </p>
+        </Reveal>
       </div>
+
+      <CaseList />
     </section>
   );
 }

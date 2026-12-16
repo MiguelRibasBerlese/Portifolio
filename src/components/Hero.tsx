@@ -1,90 +1,111 @@
 import type { CSSProperties } from 'react';
-import { Magnetic, SplitWords } from './ui';
+import { LINKS } from '../data';
+import { Btn } from './ui';
 
-/* Tudo aqui entra com `data-reveal="load"`: o hero nasce em tela, então não faz
-   sentido esperar observer nenhum — a animação é keyframe puro e roda antes do
-   JS montar. */
+/* Hero de autor: o nome em letra gigante atrás, o retrato recortado na
+   frente e o texto nas laterais. Nenhum card de imagem: quem segura a
+   composição é a tipografia. */
+
 const up = (delay: number) => ({
   'data-reveal': 'load',
   style: { '--d': `${delay}s` } as CSSProperties,
 });
 
+const CREDENTIALS = [
+  { k: '1º de 15', v: 'NASA Space Apps 2026, etapa Ribeirão Preto' },
+  { k: '960', v: 'produtos publicados no Mercado Livre pelo HubML' },
+  { k: 'R$ 1.500', v: 'ponto de partida de um site sob medida' },
+];
+
+const SOCIAL = [
+  { label: 'LinkedIn', href: LINKS.linkedin },
+  { label: 'GitHub', href: LINKS.github },
+  { label: 'Instagram', href: LINKS.instagram },
+];
+
 export default function Hero() {
   return (
-    // `overflow-x-clip` e não `hidden`: o halo do retrato passa da tela em 375px,
-    // e `clip` corta sem criar scrollport — `hidden` aqui voltaria a quebrar sticky.
-    <header
-      id="top"
-      className="mx-auto max-w-[1200px] overflow-x-clip px-5 pb-20 pt-32 md:px-10 md:pb-28 md:pt-44"
-    >
-      <div className="grid items-center gap-12 md:grid-cols-[55fr_45fr] md:gap-16">
-        <div>
-          <p
-            {...up(0)}
-            className="mb-6 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.01em] text-accent"
-          >
-            <span aria-hidden className="h-px w-8 bg-accent/50" />
-            Ribeirão Preto, SP — Brasil
-          </p>
+    <header id="top" className="hero relative isolate overflow-hidden">
+      <div aria-hidden className="grid-bg pointer-events-none absolute inset-0 -z-20 opacity-50" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-[38%] -z-10 h-[70vh] w-[70vh] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(0_184_170/0.16),transparent)]"
+      />
 
-          <h1
-            aria-label="Miguel Ribas Berlese"
-            className="text-[clamp(40px,7vw,64px)] font-medium leading-[0.95] tracking-[-0.04em]"
-          >
-            <SplitWords text="Miguel Ribas Berlese" delay={0.1} stagger={0.07} load />
-          </h1>
+      <div className="relative mx-auto flex min-h-[100dvh] max-w-[1280px] flex-col px-5 pt-24 md:px-10 lg:pt-28">
+        <h1 className="hero__name relative z-0 select-none font-display font-bold uppercase leading-[0.8] tracking-[-0.055em]">
+          <span className="sr-only">Miguel Berlese, engenheiro de software full stack e co-fundador da NexMint Labs</span>
+          <span aria-hidden {...up(0.05)} className="block text-accent">
+            Miguel
+          </span>
+          <span aria-hidden {...up(0.18)} className="block text-right text-ink">
+            Berlese
+          </span>
+        </h1>
 
-          <p
-            {...up(0.4)}
-            className="mt-6 text-[clamp(18px,2.4vw,24px)] font-normal leading-[1.35] tracking-[-0.01em] text-dim"
-          >
-            Co-fundador da <span className="text-accent">NexMint Labs</span> · Full-stack Developer
-          </p>
+        <img
+          {...up(0.3)}
+          src="/miguel-hero.webp"
+          alt="Miguel Berlese de braços cruzados"
+          width={800}
+          height={1000}
+          fetchPriority="high"
+          className="hero__portrait pointer-events-none relative z-10 mx-auto -mt-[14vw] w-[min(88vw,420px)] lg:absolute lg:bottom-0 lg:left-1/2 lg:mt-0 lg:w-auto lg:-translate-x-1/2"
+        />
 
-          <p {...up(0.48)} className="mt-4 max-w-[46ch] text-base leading-[1.5] text-mute">
-            Resolvo problemas complexos com arquitetura limpa e IA.
-          </p>
-
-          <div {...up(0.56)} className="mt-10 flex flex-wrap gap-3">
-            <Magnetic>
-              <a
-                href="#projetos"
-                className="inline-block rounded bg-ink px-5 py-3 text-sm text-canvas transition-opacity hover:opacity-80"
-              >
+        <div className="relative z-20 -mt-24 grid gap-10 bg-gradient-to-t from-canvas from-60% to-transparent pb-10 pt-24 lg:mt-auto lg:grid-cols-[minmax(0,390px)_1fr_minmax(0,280px)] lg:bg-none lg:pb-12 lg:pt-0">
+          <div>
+            <p {...up(0.4)} className="font-mono text-[11px] uppercase tracking-[0.16em] text-dim">
+              <span className="block text-ink">Engenheiro de software</span>
+              <span className="mt-1.5 block">
+                Full stack <span className="text-accent">/</span> co-fundador da NexMint
+              </span>
+            </p>
+            <p
+              {...up(0.48)}
+              className="mt-4 font-display text-[clamp(24px,2.4vw,30px)] font-medium leading-[1.08] tracking-[-0.03em] text-ink"
+            >
+              Transformo problema em produto no ar.
+            </p>
+            <span {...up(0.55)} aria-hidden className="mt-5 block h-px w-12 bg-accent" />
+            <p {...up(0.6)} className="mt-5 max-w-[38ch] text-[15px] leading-[1.65] text-dim">
+              Sites, sistemas e IA aplicada, do escopo ao deploy. React, TypeScript, Node e Python, com teste antes do
+              código.
+            </p>
+            <div {...up(0.7)} className="mt-7 flex flex-wrap gap-x-4 gap-y-5">
+              <Btn href="#nexmint">
+                Quero um site <span aria-hidden>→</span>
+              </Btn>
+              <Btn href="#projetos" variant="ghost">
                 Ver projetos
-              </a>
-            </Magnetic>
-            <Magnetic>
-              <a
-                href="https://wa.me/5516994016174"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-block rounded border border-surface-hi px-5 py-3 text-sm text-ink transition-colors hover:border-accent hover:text-accent"
-              >
-                Falar comigo
-              </a>
-            </Magnetic>
+              </Btn>
+            </div>
           </div>
-        </div>
 
-        {/* Snellenberg: retrato deslocado, sem moldura decorativa.
-            Sem fade de entrada e servido de /public: é o elemento de LCP —
-            opacity 0 e URL descoberta só depois do bundle atrasavam a pintura.
-            O parallax vem do ScrollFX, que escreve o transform direto aqui. */}
-        <div data-parallax="0.09" className="relative justify-self-center md:justify-self-end">
-          <span
-            aria-hidden
-            className="pointer-events-none absolute -inset-10 -z-10 rounded-full bg-[radial-gradient(closest-side,rgb(121_156_146/0.18),transparent)] blur-2xl"
-          />
-          <img
-            src="/miguel.webp"
-            alt="Retrato de Miguel Ribas Berlese"
-            width={400}
-            height={480}
-            decoding="async"
-            fetchPriority="high"
-            className="h-[420px] w-full max-w-[360px] rounded-[10px] object-cover object-top grayscale md:h-[480px] md:max-w-[400px]"
-          />
+          <div className="hidden lg:block" />
+
+          <div className="flex flex-col justify-end gap-8">
+            <dl {...up(0.8)} className="grid grid-cols-3 gap-4 lg:grid-cols-1 lg:gap-0">
+              {CREDENTIALS.map((c) => (
+                <div key={c.k} className="border-t border-line pt-3 lg:py-4">
+                  <dt className="font-display text-[clamp(20px,2vw,26px)] font-medium tracking-[-0.03em] text-ink">
+                    {c.k}
+                  </dt>
+                  <dd className="mt-1 text-[12.5px] leading-snug text-mute">{c.v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p {...up(0.9)} className="flex flex-wrap gap-x-2 text-sm text-dim">
+              {SOCIAL.map((s, i) => (
+                <span key={s.label}>
+                  <a href={s.href} target="_blank" rel="noreferrer" className="transition-colors hover:text-accent">
+                    {s.label}
+                  </a>
+                  {i < SOCIAL.length - 1 && <span className="ml-2 text-accent">/</span>}
+                </span>
+              ))}
+            </p>
+          </div>
         </div>
       </div>
     </header>

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { atraso, semMovimento } from './motion';
 
 /* Todo o movimento do site é CSS. O JS aqui só faz o que CSS não faz: decidir
    quando um elemento entrou em tela e ler a posição do scroll. Transição,
@@ -8,20 +9,19 @@ import type { CSSProperties, ReactNode } from 'react';
    vinha junto (o TBT no mobile era quase todo dela). */
 
 /** Atraso de entrada. O escalonamento é do CSS; daqui só sai o número. */
-const atraso = (delay: number) => ({ '--d': `${delay}s` }) as CSSProperties;
 
-const semMovimento = () =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Um observer pra página inteira em vez de um por elemento. Marca `.is-in` e
-    solta o alvo: entrada é uma vez só, não vale ficar observando. */
+/** Um observer pra página inteira em vez de um por elemento. Marca `data-in` e
+    solta o alvo: entrada é uma vez só, não vale ficar observando. Atributo e não
+    classe: o React reescreve className em todo re-render (aba ativa, hover) e
+    apagava a marca, deixando o elemento invisível. */
 export function MotionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
           if (!e.isIntersecting) continue;
-          e.target.classList.add('is-in');
+          e.target.setAttribute('data-in', '');
           io.unobserve(e.target);
         }
       },
@@ -40,7 +40,8 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     rAF: dois handlers separados leem layout duas vezes no mesmo frame. */
 export function ScrollFX() {
   useEffect(() => {
-    const barra = document.getElementById('progresso');
+    // Com scroll-driven animations a barra é CSS puro; o JS só cobre o resto.
+    const barra = CSS.supports('animation-timeline: scroll()') ? null : document.getElementById('progresso');
     const parallax = semMovimento()
       ? []
       : [...document.querySelectorAll<HTMLElement>('[data-parallax]')];
@@ -64,8 +65,10 @@ export function ScrollFX() {
 
     escrever();
     window.addEventListener('scroll', agendar, { passive: true });
+    window.addEventListener('resize', agendar, { passive: true });
     return () => {
       window.removeEventListener('scroll', agendar);
+      window.removeEventListener('resize', agendar);
       cancelAnimationFrame(raf);
     };
   }, []);
@@ -74,7 +77,8 @@ export function ScrollFX() {
     <div
       id="progresso"
       aria-hidden
-      className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left scale-x-0 bg-accent"
+      className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-accent"
+      style={{ transform: 'scaleX(0)' }}
     />
   );
 }
@@ -106,14 +110,6 @@ export function Reveal({
     </div>
   );
 }
-
-/** Props de entrada pra elemento solto (chip, linha, dt) que não vale um
-    wrapper próprio. */
-export const reveal = (delay = 0, from?: 'left') => ({
-  'data-reveal': 'view' as const,
-  'data-from': from,
-  style: atraso(delay),
-});
 
 /** Revelação por palavra atrás de máscara: cada palavra sobe de dentro do
     próprio recorte. Precisa de leading >= 1 no elemento pai, senão o
@@ -151,36 +147,20 @@ export function SplitWords({
   );
 }
 
-/** Botão magnético: escreve a posição do cursor em custom property e deixa a
-    transição do CSS fazer o atraso elástico. */
-export function Magnetic({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <span
-      className={`magnetic ${className ?? ''}`}
-      onPointerMove={(e) => {
-        // Só mouse: em touch o "magnético" vira um arrasto acidental.
-        if (e.pointerType !== 'mouse') return;
-        const el = e.currentTarget;
-        const r = el.getBoundingClientRect();
-        el.style.setProperty('--mx', `${(e.clientX - r.left - r.width / 2) * 0.3}px`);
-        el.style.setProperty('--my', `${(e.clientY - r.top - r.height / 2) * 0.3}px`);
-      }}
-      onPointerLeave={(e) => {
-        e.currentTarget.style.removeProperty('--mx');
-        e.currentTarget.style.removeProperty('--my');
-      }}
-    >
-      {children}
-    </span>
-  );
-}
-
 /** Halo do accent seguindo o cursor dentro do card. O gradiente é CSS; o JS só
     move duas variáveis, então nada re-renderiza. */
-export function Spotlight({ children, className }: { children: ReactNode; className?: string }) {
+export function Spotlight({
+  children,
+  className,
+  flow = false,
+}: {
+  children: ReactNode;
+  className?: string;
+  flow?: boolean;
+}) {
   return (
     <div
-      className={`group relative isolate ${className ?? ''}`}
+      className={`group relative isolate ${flow ? 'flow' : ''} ${className ?? ''}`}
       onPointerMove={(e) => {
         const el = e.currentTarget;
         const r = el.getBoundingClientRect();
@@ -196,42 +176,40 @@ export function Spotlight({ children, className }: { children: ReactNode; classN
         aria-hidden
         className="spot__glow pointer-events-none absolute inset-0 -z-10 rounded-[inherit] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
       />
+      <span
+        aria-hidden
+        className="spot__ring pointer-events-none absolute inset-0 z-10 rounded-[inherit] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+      />
       {children}
-    </div>
-  );
-}
-
-/** Ticker infinito. A animação é CSS: 42s de translate não merecem JS. */
-export function Marquee({ items, reverse = false }: { items: string[]; reverse?: boolean }) {
-  return (
-    <div className="marquee" aria-hidden>
-      <div className={`marquee__track${reverse ? ' marquee__track--rev' : ''}`}>
-        {[...items, ...items].map((item, i) => (
-          <span
-            key={`${item}-${i}`}
-            className="whitespace-nowrap font-mono text-sm tracking-[-0.01em] text-mute"
-          >
-            {item}
-            <span className="px-4 text-accent">/</span>
-          </span>
-        ))}
-      </div>
     </div>
   );
 }
 
 /** Contagem até o número ao entrar em tela. Escreve em textContent em vez de
     setState: 90 frames de render por um numeral é desperdício. */
-export function Counter({ to, className }: { to: number; className?: string }) {
+export function Counter({
+  to,
+  className,
+  prefix = '',
+  suffix = '',
+}: {
+  to: number;
+  className?: string;
+  prefix?: string;
+  suffix?: string;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (semMovimento()) {
-      el.textContent = String(to);
-      return;
-    }
+    const escreve = (n: number) => {
+      el.textContent = `${prefix}${n}${suffix}`;
+    };
+    // O HTML já nasce com o número final (bom pra quem não roda JS e pra
+    // buscador). Só zera quando vai mesmo animar.
+    if (semMovimento()) return;
+    escreve(0);
 
     let raf = 0;
     const io = new IntersectionObserver(
@@ -242,7 +220,7 @@ export function Counter({ to, className }: { to: number; className?: string }) {
         const passo = (agora: number) => {
           // Mesma curva expo-out do resto do site, à mão.
           const p = Math.min((agora - inicio) / 1600, 1);
-          el.textContent = String(Math.round(to * (1 - (1 - p) ** 3)));
+          escreve(Math.round(to * (1 - (1 - p) ** 3)));
           if (p < 1) raf = requestAnimationFrame(passo);
         };
         raf = requestAnimationFrame(passo);
@@ -255,20 +233,58 @@ export function Counter({ to, className }: { to: number; className?: string }) {
       io.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, [to]);
+  }, [to, prefix, suffix]);
 
   return (
     <span ref={ref} className={className}>
-      0
+      {`${prefix}${to}${suffix}`}
     </span>
   );
 }
 
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="mb-6 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.01em] text-accent">
+    <p className="relative mb-6 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.01em] text-accent">
       <span aria-hidden className="h-px w-8 bg-accent/50" />
       {children}
     </p>
+  );
+}
+
+/* Botão de camadas: sombra dura que "afunda" no hover e um disco de anéis
+   que gira devagar e varre o botão da esquerda pra direita. Diferente do
+   original, o texto continua visível no hover: botão que some o próprio
+   rótulo na hora do clique custa conversão. */
+type BtnProps = {
+  href: string;
+  children: ReactNode;
+  variant?: 'primary' | 'ghost';
+  external?: boolean;
+  className?: string;
+  onClick?: () => void;
+};
+
+export function Btn({ href, children, variant = 'primary', external, className = '', onClick }: BtnProps) {
+  const ext = external ?? /^https?:/.test(href);
+  return (
+    <a
+      href={href}
+      onClick={onClick}
+      target={ext ? '_blank' : undefined}
+      rel={ext ? 'noreferrer' : undefined}
+      className={`btn btn--${variant} group ${className}`}
+    >
+      <svg aria-hidden className="btn__disk" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="50" className="btn__r1" />
+        <circle cx="50" cy="50" r="42" className="btn__r2" />
+        <circle cx="50" cy="50" r="34" className="btn__r3" />
+        <circle cx="50" cy="50" r="26" className="btn__r4" />
+        <path
+          d="M50 30 L55.5 44.5 L70 50 L55.5 55.5 L50 70 L44.5 55.5 L30 50 L44.5 44.5 Z"
+          className="btn__star"
+        />
+      </svg>
+      <span className="btn__label">{children}</span>
+    </a>
   );
 }
