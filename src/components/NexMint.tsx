@@ -1,7 +1,7 @@
-import { LINKS, OFFER, PROCESS, SERVICES, WA_ORCAMENTO } from '../data';
+import { LINKS, OFFER, PROCESS, WA_ORCAMENTO } from '../data';
 import Connections from './Connections';
 import { reveal } from './motion';
-import { Eyebrow, Magnetic, Reveal, SplitWords, Spotlight } from './ui';
+import { Eyebrow, Reveal, SplitWords } from './ui';
 
 /* A vitrine comercial. Mesmo tom dos Reels: preço como informação, sem
    "chama no direct" gritado. Quem chegou pelo portfólio já confia no dev;
@@ -24,7 +24,7 @@ export default function NexMint() {
               loading="lazy"
               className="h-6 w-auto md:h-7"
             />
-            <span className="font-mono text-xs text-mute">empresa que eu co-fundei · Ribeirão Preto, SP</span>
+            <span className="font-mono text-xs text-mute">empresa que eu co-fundei, em Ribeirão Preto</span>
           </div>
           <Eyebrow>Precisa de um site?</Eyebrow>
         </Reveal>
@@ -50,35 +50,15 @@ export default function NexMint() {
         <Connections />
 
         {/* Oferta */}
-        <ul className="mb-6 grid gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mb-6 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           {OFFER.map((o, i) => (
             <li key={o.k} {...reveal(i * 0.06)} className="group bg-surface p-6 transition-colors duration-500 hover:bg-surface-hi">
-              <span
-                aria-hidden
-                className="mb-6 grid size-9 place-items-center rounded-full border border-accent/40 font-mono text-xs text-accent transition-colors group-hover:bg-accent group-hover:text-canvas"
-              >
-                {String(i + 1).padStart(2, '0')}
-              </span>
+              <span aria-hidden className="mb-6 block h-px w-8 bg-accent/60 transition-all duration-500 group-hover:w-14 group-hover:bg-accent" />
               <p className="mb-2 font-display text-xl font-medium tracking-[-0.02em] text-ink">{o.k}</p>
               <p className="text-sm leading-[1.6] text-dim">{o.v}</p>
             </li>
           ))}
         </ul>
-
-        {/* Serviços */}
-        <div className="mb-20 grid gap-4 md:grid-cols-3">
-          {SERVICES.map((s, i) => (
-            <Reveal key={s.title} delay={i * 0.08} className="h-full">
-              <Spotlight flow className="h-full rounded-3xl">
-                <div className="flex h-full flex-col rounded-3xl border border-line bg-canvas p-6 md:p-7">
-                  <h3 className="mb-3 text-2xl font-medium tracking-[-0.02em]">{s.title}</h3>
-                  <p className="mb-6 text-[15px] leading-[1.65] text-dim">{s.text}</p>
-                  <p className="mt-auto font-mono text-xs text-mute">{s.tag}</p>
-                </div>
-              </Spotlight>
-            </Reveal>
-          ))}
-        </div>
 
         {/* Processo */}
         <Reveal>
@@ -88,8 +68,6 @@ export default function NexMint() {
           {PROCESS.map((p, i) => (
             <li key={p.step} {...reveal(i * 0.07)} className="relative border-t border-line pt-5">
               <span aria-hidden className="absolute -top-px left-0 h-px w-10 bg-accent" />
-              <span aria-hidden className="pulse" style={{ ['--i' as string]: i }} />
-              <p className="mb-1 font-mono text-xs text-accent">{String(i + 1).padStart(2, '0')}</p>
               <p className="mb-2 font-display text-lg font-medium tracking-[-0.01em]">{p.step}</p>
               <p className="text-sm leading-[1.6] text-dim">{p.text}</p>
             </li>
@@ -107,12 +85,11 @@ export default function NexMint() {
                   Me conta o que o seu negócio precisa.
                 </p>
                 <p className="mt-4 max-w-[48ch] text-[15px] leading-[1.65] text-dim">
-                  Resposta em até um dia útil. Você sai da conversa com escopo, prazo e preço — mesmo que decida não
+                  Resposta em até um dia útil. Você sai da conversa com escopo, prazo e preço, mesmo que decida não
                   fechar.
                 </p>
               </div>
               <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
-                <Magnetic>
                   <a
                     href={WA_ORCAMENTO}
                     target="_blank"
@@ -121,7 +98,6 @@ export default function NexMint() {
                   >
                     Pedir orçamento no WhatsApp <span aria-hidden>→</span>
                   </a>
-                </Magnetic>
                 <div className="flex gap-3">
                   <a
                     href={LINKS.instagram}

@@ -1,154 +1,185 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { SERVICES } from '../data';
 
-/* Mapa de conexões: os projetos de cima alimentam a NexMint, e a NexMint
-   entrega para o cliente. Estrutura do "Animated Beam" do 21st, mas o
-   movimento é CSS (stroke-dashoffset) — nada de biblioteca de animação.
-   Os caminhos são medidos do DOM, então o mesmo componente serve na grade
-   de 3 colunas do desktop e na pilha do celular. */
+/* Esquema da oferta: o que já foi provado (esquerda) entra na NexMint
+   (centro), e sai como o que o cliente recebe (direita). Linhas em cotovelo,
+   finas, medidas do DOM e desenhadas uma única vez quando a seção entra na
+   tela. Nada fica piscando: parece planta técnica, não vitrine de efeitos. */
 
-const FROM = ['UmbraView', 'MintBoard', 'HubML', 'Linka'];
-const TO = ['Sites', 'Sistemas', 'Automação e IA'];
+const BASE = [
+  { name: 'UmbraView', proof: '1º de 15 no NASA Space Apps' },
+  { name: 'MintBoard', proof: 'SaaS próprio com Stripe e IA' },
+  { name: 'HubML', proof: '960 produtos publicados' },
+  { name: 'Linka', proof: 'Sites e automações para clientes' },
+];
 
-type Path = { d: string; x1: number; y1: number; x2: number; y2: number; delay: number };
-
-function NodeChip({ label, nodeRef, tone }: { label: string; nodeRef: (el: HTMLDivElement | null) => void; tone: 'in' | 'out' }) {
-  return (
-    <div
-      ref={nodeRef}
-      className={`relative z-10 rounded-full border px-4 py-2 text-center font-mono text-xs whitespace-nowrap backdrop-blur-md transition-colors duration-300 ${
-        tone === 'in'
-          ? 'border-line bg-surface/90 text-dim hover:border-accent/50 hover:text-ink'
-          : 'border-accent/40 bg-accent/10 text-ink hover:border-accent'
-      }`}
-    >
-      {label}
-    </div>
-  );
-}
+type Seg = { d: string; len: number; dots: [number, number][] };
 
 export default function Connections() {
-  const id = useId();
   const box = useRef<HTMLDivElement>(null);
-  const hub = useRef<HTMLDivElement>(null);
-  const froms = useRef<(HTMLDivElement | null)[]>([]);
-  const tos = useRef<(HTMLDivElement | null)[]>([]);
+  const core = useRef<HTMLDivElement>(null);
+  const ins = useRef<(HTMLLIElement | null)[]>([]);
+  const outs = useRef<(HTMLLIElement | null)[]>([]);
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const [paths, setPaths] = useState<Path[]>([]);
+  const [segs, setSegs] = useState<Seg[]>([]);
+  const [on, setOn] = useState(false);
 
   const medir = useCallback(() => {
     const c = box.current?.getBoundingClientRect();
-    const h = hub.current?.getBoundingClientRect();
-    if (!c || !h) return;
-    const centro = (r: DOMRect) => ({ x: r.left - c.left + r.width / 2, y: r.top - c.top + r.height / 2 });
-    const hc = centro(h);
-    const curva = (a: { x: number; y: number }, b: { x: number; y: number }, k: number) => {
-      // Controle deslocado perpendicularmente: as linhas abrem em leque.
-      const mx = (a.x + b.x) / 2;
-      const my = (a.y + b.y) / 2;
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const len = Math.hypot(dx, dy) || 1;
-      return `M ${a.x},${a.y} Q ${mx - (dy / len) * k},${my + (dx / len) * k} ${b.x},${b.y}`;
-    };
-    const novos: Path[] = [];
-    froms.current.forEach((el, i) => {
+    const k = core.current?.getBoundingClientRect();
+    if (!c || !k || window.innerWidth < 1024) {
+      setSegs([]);
+      return;
+    }
+    const cy = k.top - c.top + k.height / 2;
+    const kl = k.left - c.left;
+    const kr = k.right - c.left;
+    const novos: Seg[] = [];
+    ins.current.forEach((el) => {
       if (!el) return;
-      const a = centro(el.getBoundingClientRect());
-      const k = (i - (FROM.length - 1) / 2) * 14;
-      novos.push({ d: curva(a, hc, k), x1: a.x, y1: a.y, x2: hc.x, y2: hc.y, delay: i * 0.45 });
+      const r = el.getBoundingClientRect();
+      const x = r.right - c.left + 12;
+      const y = r.top - c.top + r.height / 2;
+      const bus = x + (kl - x) / 2;
+      novos.push({
+        d: `M ${x},${y} H ${bus} V ${cy} H ${kl}`,
+        len: Math.abs(bus - x) + Math.abs(cy - y) + Math.abs(kl - bus),
+        dots: [[x, y]],
+      });
     });
-    tos.current.forEach((el, i) => {
+    outs.current.forEach((el) => {
       if (!el) return;
-      const b = centro(el.getBoundingClientRect());
-      const k = (i - (TO.length - 1) / 2) * 14;
-      novos.push({ d: curva(hc, b, k), x1: hc.x, y1: hc.y, x2: b.x, y2: b.y, delay: 1.6 + i * 0.45 });
+      const r = el.getBoundingClientRect();
+      const x = r.left - c.left - 14;
+      const y = r.top - c.top + r.height / 2;
+      const bus = kr + (x - kr) / 2;
+      novos.push({
+        d: `M ${kr},${cy} H ${bus} V ${y} H ${x}`,
+        len: Math.abs(bus - kr) + Math.abs(y - cy) + Math.abs(x - bus),
+        dots: [[x, y]],
+      });
     });
+    novos.push({ d: '', len: 0, dots: [[kl, cy], [kr, cy]] });
     setSize({ w: c.width, h: c.height });
-    setPaths(novos);
+    setSegs(novos);
   }, []);
 
   useEffect(() => {
     medir();
     const ro = new ResizeObserver(medir);
     if (box.current) ro.observe(box.current);
-    return () => ro.disconnect();
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setOn(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    if (box.current) io.observe(box.current);
+    return () => {
+      ro.disconnect();
+      io.disconnect();
+    };
   }, [medir]);
+
+  const col = 'font-mono text-[10.5px] uppercase tracking-[0.14em] text-mute';
 
   return (
     <div
       ref={box}
-      className="flow relative mb-16 overflow-hidden rounded-3xl border border-line bg-surface/60 px-4 py-8 md:px-8 md:py-10"
+      className={`schema relative mb-16 grid gap-10 rounded-2xl border border-line bg-surface/40 p-6 md:p-10 lg:grid-cols-[1fr_minmax(260px,300px)_1fr] lg:gap-[clamp(48px,6vw,96px)] lg:items-center ${on ? 'is-on' : ''}`}
     >
-      <svg
-        aria-hidden
-        width={size.w}
-        height={size.h}
-        viewBox={`0 0 ${size.w || 1} ${size.h || 1}`}
-        className="pointer-events-none absolute inset-0"
-        fill="none"
-      >
-        <defs>
-          {paths.map((p, i) => (
-            <linearGradient key={i} id={`${id}-g${i}`} gradientUnits="userSpaceOnUse" x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2}>
-              <stop offset="0%" stopColor="#00b8aa" stopOpacity="0" />
-              <stop offset="30%" stopColor="#00b8aa" stopOpacity="0.9" />
-              <stop offset="70%" stopColor="#45e3d3" stopOpacity="1" />
-              <stop offset="100%" stopColor="#45e3d3" stopOpacity="0" />
-            </linearGradient>
+      <div aria-hidden className="grid-bg pointer-events-none absolute inset-0 -z-10 rounded-2xl opacity-40" />
+
+      {segs.length > 0 && (
+        <svg
+          aria-hidden
+          className="pointer-events-none absolute inset-0 hidden lg:block"
+          width={size.w}
+          height={size.h}
+          viewBox={`0 0 ${size.w} ${size.h}`}
+        >
+          {segs.map((s, i) =>
+            s.d ? (
+              <path
+                key={i}
+                d={s.d}
+                fill="none"
+                stroke="rgb(0 184 170 / 0.55)"
+                strokeWidth={1}
+                className="schema__line"
+                style={{ strokeDasharray: s.len, strokeDashoffset: s.len, ['--d' as string]: `${0.15 + i * 0.08}s` }}
+              />
+            ) : null,
+          )}
+          {segs.flatMap((s, i) =>
+            s.dots.map(([x, y], j) => (
+              <rect
+                key={`${i}-${j}`}
+                x={x - 2.5}
+                y={y - 2.5}
+                width={5}
+                height={5}
+                fill="#06080a"
+                stroke="#00b8aa"
+                strokeWidth={1}
+                className="schema__dot"
+              />
+            )),
+          )}
+        </svg>
+      )}
+
+      <div>
+        <p className={`${col} mb-4`}>Base comprovada</p>
+        <ul className="divide-y divide-line border-y border-line">
+          {BASE.map((b, i) => (
+            <li key={b.name} ref={(el) => void (ins.current[i] = el)} className="py-3.5">
+              <p className="font-display text-[17px] font-medium tracking-[-0.015em] text-ink">{b.name}</p>
+              <p className="text-[13px] leading-snug text-mute">{b.proof}</p>
+            </li>
           ))}
-        </defs>
-        {paths.map((p, i) => (
-          <g key={i}>
-            <path d={p.d} stroke="#1e262b" strokeWidth={1.25} />
-            <path
-              d={p.d}
-              stroke={`url(#${id}-g${i})`}
-              strokeWidth={2}
-              strokeLinecap="round"
-              pathLength={200}
-              className="beam-dash"
-              style={{ ['--bd' as string]: `${p.delay}s` }}
-            />
-          </g>
-        ))}
-      </svg>
+        </ul>
+      </div>
 
-      <div className="relative grid items-center gap-10 md:grid-cols-[1fr_auto_1fr] md:gap-6">
-        <div>
-          <p className="mb-4 text-center font-mono text-[11px] uppercase tracking-[0.08em] text-mute md:text-left">
-            O que já construí
-          </p>
-          <div className="flex flex-wrap justify-center gap-3 md:flex-col md:items-start">
-            {FROM.map((f, i) => (
-              <NodeChip key={f} label={f} tone="in" nodeRef={(el) => {
-                  froms.current[i] = el;
-                }} />
-            ))}
-          </div>
-        </div>
+      <div className="schema__step relative" aria-hidden />
 
-        <div className="flex justify-center">
-          <div
-            ref={hub}
-            className="relative z-10 grid size-28 place-items-center rounded-[28px] border border-accent/50 bg-canvas ring-8 ring-accent/5 md:size-32"
-          >
-            <span aria-hidden className="absolute inset-0 rounded-[28px] bg-[radial-gradient(closest-side,rgb(0_184_170/0.25),transparent)]" />
-            <img src="/nexmint-logo.webp" alt="NexMint Labs" width={800} height={107} loading="lazy" className="relative w-[78%]" />
+      <div
+        ref={core}
+        className="relative rounded-xl border border-accent/40 bg-canvas p-6 lg:col-start-2 lg:row-start-1"
+      >
+        <span aria-hidden className="absolute left-0 top-0 h-px w-12 bg-accent" />
+        <img src="/nexmint-logo.webp" alt="NexMint Labs" width={800} height={107} loading="lazy" className="h-5 w-auto" />
+        <p className="mt-5 font-display text-[22px] font-medium leading-[1.15] tracking-[-0.025em] text-ink">
+          Sites, sistemas e automação sob medida
+        </p>
+        <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4">
+          <div>
+            <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-mute">A partir de</dt>
+            <dd className="mt-1 font-display text-lg font-medium text-ink">R$ 1.500</dd>
           </div>
-        </div>
+          <div>
+            <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-mute">Resposta</dt>
+            <dd className="mt-1 font-display text-lg font-medium text-ink">1 dia útil</dd>
+          </div>
+        </dl>
+      </div>
 
-        <div>
-          <p className="mb-4 text-center font-mono text-[11px] uppercase tracking-[0.08em] text-mute md:text-right">
-            O que entrego para você
-          </p>
-          <div className="flex flex-wrap justify-center gap-3 md:flex-col md:items-end">
-            {TO.map((t, i) => (
-              <NodeChip key={t} label={t} tone="out" nodeRef={(el) => {
-                  tos.current[i] = el;
-                }} />
-            ))}
-          </div>
-        </div>
+      <div className="schema__step relative" aria-hidden />
+
+      <div className="lg:col-start-3 lg:row-start-1">
+        <p className={`${col} mb-4`}>O que você recebe</p>
+        <ul className="divide-y divide-line border-y border-line">
+          {SERVICES.map((s, i) => (
+            <li key={s.title} ref={(el) => void (outs.current[i] = el)} className="py-4">
+              <p className="font-display text-[17px] font-medium tracking-[-0.015em] text-ink">{s.title}</p>
+              <p className="mt-1 text-[13.5px] leading-[1.55] text-dim">{s.text}</p>
+              <p className="mt-2 font-mono text-[11px] text-mute">{s.tag.replace(/ · /g, ', ')}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { WA_ORCAMENTO } from '../data';
-import { Magnetic } from './ui';
 
 const LINKS = [
   { href: '#projetos', label: 'Projetos' },
@@ -81,7 +80,6 @@ export default function Nav() {
               />
             </a>
           ))}
-          <Magnetic>
             <a
               href={WA_ORCAMENTO}
               target="_blank"
@@ -90,7 +88,6 @@ export default function Nav() {
             >
               Pedir orçamento
             </a>
-          </Magnetic>
         </div>
 
         <button

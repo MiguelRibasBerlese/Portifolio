@@ -103,9 +103,8 @@
     .flow {
       animation: none !important;
     }
-    .pulse,
-    .beam-dash {
-      display: none;
+    .proof {
+      animation: none !important;
     }
   }
 }
@@ -200,13 +199,6 @@
     animation: type 0.9s steps(28, end) var(--d, 0s) forwards;
   }
 
-  /* --- Cursor ------------------------------------------------------- */
-  .magnetic {
-    display: inline-block;
-    transform: translate3d(var(--mx, 0), var(--my, 0), 0);
-    transition: transform 0.35s var(--ease-expo);
-  }
-
   .spot__glow {
     background: radial-gradient(
       380px circle at var(--sx, -400px) var(--sy, -400px),
@@ -231,49 +223,6 @@
   }
 
 
-  /* --- O fio da página (inspirado no Tracing Beam do 21st, sem motion) --
-     Trilho fixo + preenchimento em scaleY + ponto de luz na ponta. O JS só
-     escreve a proporção; o resto é CSS. */
-  .thread__fill {
-    transform: scaleY(0);
-    will-change: transform;
-  }
-  .thread__head {
-    top: var(--fio, 0%);
-    box-shadow:
-      0 0 0 4px rgb(0 184 170 / 0.18),
-      0 0 18px 4px rgb(69 227 211 / 0.55);
-  }
-
-  /* Nó de cada seção: apagado no trilho, acende quando a seção entra. */
-  .node {
-    width: 7px;
-    height: 7px;
-    margin-top: -3.5px;
-    border-radius: 9999px;
-    background: var(--color-canvas);
-    border: 1px solid var(--color-line);
-    transition:
-      background 0.6s var(--ease-expo) 0.2s,
-      border-color 0.6s var(--ease-expo) 0.2s,
-      box-shadow 0.6s var(--ease-expo) 0.2s;
-  }
-  .branch {
-    height: 1px;
-    background: var(--color-accent);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.6s var(--ease-expo) 0.35s;
-  }
-  .is-in .node {
-    background: var(--color-accent);
-    border-color: var(--color-accent-hi);
-    box-shadow: 0 0 12px 2px rgb(0 184 170 / 0.5);
-  }
-  .is-in .branch {
-    transform: scaleX(1);
-  }
-
   /* Costura entre seções: em vez de uma borda dura, uma linha que some nas
      pontas e brilha no meio — a seção de cima "passa" para a de baixo. */
   .seam::before {
@@ -285,31 +234,24 @@
     background: linear-gradient(
       90deg,
       transparent,
-      var(--color-line) 18%,
-      rgb(0 184 170 / 0.35) 50%,
-      var(--color-line) 82%,
+      var(--color-line) 12%,
+      var(--color-line) 88%,
       transparent
     );
   }
 
-  /* Pulso que corre pelas etapas do processo, uma depois da outra. */
-  .pulse {
-    position: absolute;
-    top: -1px;
-    left: 0;
-    height: 1px;
-    width: 48px;
-    background: linear-gradient(90deg, transparent, var(--color-accent-hi), transparent);
-    opacity: 0;
-    animation: pulse-run 4s linear infinite;
-    animation-delay: calc(var(--i, 0) * 0.8s);
+  /* --- Dossiê do hero ----------------------------------------------
+     As provas saem empilhadas do centro e assentam em leque, uma vez. */
+  .proof {
+    transform: rotate(var(--r, 0deg));
+    animation: deal 0.9s var(--ease-expo) var(--d, 0s) both;
+    transition: transform 0.5s var(--ease-expo);
+    z-index: 1;
   }
-
-  /* Feixe animado (Animated Beam do 21st, em CSS): traço curto correndo pelo path. */
-  .beam-dash {
-    stroke-dasharray: 40 160;
-    animation: beam 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-    animation-delay: var(--bd, 0s);
+  .proof:hover,
+  .proof:focus-within {
+    transform: rotate(0deg) translateY(-6px);
+    z-index: 3;
   }
 
   /* Entrada ligada à rolagem: os blocos "assentam" enquanto entram na tela,
@@ -330,24 +272,6 @@
     .tl-fill {
       display: none;
     }
-  }
-
-  /* --- Ticker -------------------------------------------------------- */
-  .marquee {
-    overflow: hidden;
-    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-  }
-  .marquee__track {
-    display: flex;
-    width: max-content;
-    gap: 1rem;
-    animation: marquee 42s linear infinite;
-  }
-  .marquee__track--rev {
-    animation-direction: reverse;
-  }
-  .marquee:hover .marquee__track {
-    animation-play-state: paused;
   }
 
   /* --- Barra de progresso -------------------------------------------
@@ -397,9 +321,10 @@
   }
 }
 
-@keyframes marquee {
-  to {
-    transform: translateX(calc(-50% - 0.5rem));
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 40px, 0) rotate(0deg) scale(0.96);
   }
 }
 
@@ -445,34 +370,6 @@
   }
 }
 
-@keyframes pulse-run {
-  0% {
-    left: 0;
-    opacity: 0;
-  }
-  3% {
-    opacity: 1;
-  }
-  20% {
-    left: calc(100% - 48px);
-    opacity: 1;
-  }
-  22%,
-  100% {
-    left: calc(100% - 48px);
-    opacity: 0;
-  }
-}
-
-@keyframes beam {
-  from {
-    stroke-dashoffset: 200;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 @keyframes flow-in {
   from {
     opacity: 0.35;
@@ -487,4 +384,18 @@
   to {
     transform: scaleY(1);
   }
+}
+
+/* Esquema da NexMint: linhas desenhadas uma vez */
+.schema__line { transition: stroke-dashoffset 1.1s var(--ease-expo) var(--d, 0s); }
+.schema.is-on .schema__line { stroke-dashoffset: 0 !important; }
+.schema__dot { opacity: 0; transition: opacity .4s ease .9s; }
+.schema.is-on .schema__dot { opacity: 1; }
+.schema__step { display: none; }
+@media (max-width: 1023px) {
+  .schema__step { display: block; height: 28px; margin: -24px auto; width: 1px; background: rgb(0 184 170 / 0.45); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .schema__line { transition: none; stroke-dashoffset: 0 !important; }
+  .schema__dot { transition: none; opacity: 1; }
 }

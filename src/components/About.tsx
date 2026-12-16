@@ -30,7 +30,7 @@ export default function About() {
                 </p>
                 <p>
                   Trabalho com processo: tarefa com critério de aceite, plano antes do código, teste primeiro e revisão
-                  em Pull Request. Uso IA como ferramenta de engenharia — Claude API em produção, automações com n8n —
+                  em Pull Request. Uso IA como ferramenta de engenharia (Claude API em produção, automações com n8n)
                   e sei conferir o que ela entrega.
                 </p>
               </div>

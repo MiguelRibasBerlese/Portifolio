@@ -44,22 +44,10 @@ export function ScrollFX() {
       ? []
       : [...document.querySelectorAll<HTMLElement>('[data-parallax]')];
 
-    const fio = document.getElementById('fio');
-    const fioFill = fio?.querySelector<HTMLElement>('.thread__fill') ?? null;
-
     let raf = 0;
     const escrever = () => {
       raf = 0;
       const y = window.scrollY;
-      if (fio && fioFill) {
-        // O fio acompanha um ponto a 60% da tela, não o topo: o "agora" da
-        // leitura fica no meio do que a pessoa está vendo.
-        const r = fio.getBoundingClientRect();
-        const alvo = window.innerHeight * 0.6 - r.top;
-        const p = semMovimento() ? 1 : Math.min(Math.max(alvo / r.height, 0), 1);
-        fioFill.style.transform = `scaleY(${p.toFixed(4)})`;
-        fio.style.setProperty('--fio', `${(p * 100).toFixed(2)}%`);
-      }
       const max = document.documentElement.scrollHeight - window.innerHeight;
       if (barra) barra.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
       for (const el of parallax) {
@@ -157,30 +145,6 @@ export function SplitWords({
   );
 }
 
-/** Botão magnético: escreve a posição do cursor em custom property e deixa a
-    transição do CSS fazer o atraso elástico. */
-export function Magnetic({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <span
-      className={`magnetic ${className ?? ''}`}
-      onPointerMove={(e) => {
-        // Só mouse: em touch o "magnético" vira um arrasto acidental.
-        if (e.pointerType !== 'mouse') return;
-        const el = e.currentTarget;
-        const r = el.getBoundingClientRect();
-        el.style.setProperty('--mx', `${(e.clientX - r.left - r.width / 2) * 0.3}px`);
-        el.style.setProperty('--my', `${(e.clientY - r.top - r.height / 2) * 0.3}px`);
-      }}
-      onPointerLeave={(e) => {
-        e.currentTarget.style.removeProperty('--mx');
-        e.currentTarget.style.removeProperty('--my');
-      }}
-    >
-      {children}
-    </span>
-  );
-}
-
 /** Halo do accent seguindo o cursor dentro do card. O gradiente é CSS; o JS só
     move duas variáveis, então nada re-renderiza. */
 export function Spotlight({
@@ -215,25 +179,6 @@ export function Spotlight({
         className="spot__ring pointer-events-none absolute inset-0 z-10 rounded-[inherit] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
       />
       {children}
-    </div>
-  );
-}
-
-/** Ticker infinito. A animação é CSS: 42s de translate não merecem JS. */
-export function Marquee({ items, reverse = false }: { items: string[]; reverse?: boolean }) {
-  return (
-    <div className="marquee" aria-hidden>
-      <div className={`marquee__track${reverse ? ' marquee__track--rev' : ''}`}>
-        {[...items, ...items].map((item, i) => (
-          <span
-            key={`${item}-${i}`}
-            className="whitespace-nowrap font-mono text-sm tracking-[-0.01em] text-mute"
-          >
-            {item}
-            <span className="px-4 text-accent">/</span>
-          </span>
-        ))}
-      </div>
     </div>
   );
 }
@@ -298,28 +243,8 @@ export function Counter({
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
     <p className="relative mb-6 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.01em] text-accent">
-      {/* Nó no fio da página: acende quando a seção entra e puxa um ramo até o rótulo. */}
-      <span aria-hidden className="node absolute top-1/2 left-[-15.5px] md:left-[-27.5px]" />
-      <span aria-hidden className="branch absolute top-1/2 left-[-12px] w-[12px] md:left-[-24px] md:w-[24px]" />
       <span aria-hidden className="h-px w-8 bg-accent/50" />
       {children}
     </p>
-  );
-}
-
-/** O fio da página: uma linha só que atravessa todas as seções, se preenche
-    com a rolagem e tem um ponto de luz na ponta. Cada Eyebrow é um nó nele.
-    A posição acompanha a borda do container (1200px) em qualquer largura. */
-export function Thread() {
-  return (
-    <div
-      id="fio"
-      aria-hidden
-      className="thread pointer-events-none absolute inset-y-0 left-2 z-0 w-px md:left-[calc(max(0px,(100%-1200px)/2)+16px)]"
-    >
-      <span className="absolute inset-0 bg-gradient-to-b from-transparent via-line to-line" />
-      <span className="thread__fill absolute inset-0 origin-top bg-gradient-to-b from-transparent via-accent/70 to-accent" />
-      <span className="thread__head absolute left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-hi" />
-    </div>
   );
 }

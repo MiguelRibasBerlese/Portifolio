@@ -1,8 +1,6 @@
 import { STACK as LAYERS } from '../data';
 import { reveal } from './motion';
-import { Eyebrow, Marquee, Reveal } from './ui';
-
-const ALL = LAYERS.flatMap((l) => l.items);
+import { Eyebrow, Reveal } from './ui';
 
 export default function Stack() {
   return (
@@ -45,10 +43,6 @@ export default function Stack() {
         </dl>
       </div>
 
-      {/* Decorativo: a lista acessível já está no dl acima, então aria-hidden. */}
-      <div className="seam relative py-8">
-        <Marquee items={ALL} />
-      </div>
     </section>
   );
 }

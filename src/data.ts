@@ -29,23 +29,28 @@ export type Case = {
   result: string;
   stack: string[];
   links: { label: string; href: string }[];
-  metric?: { value: number; prefix?: string; suffix?: string; label: string };
+  /** Número ou palavra que resume o case, mostrado grande no card. */
+  figure: { k: string; v: string; count?: number };
+  /** Capa real do projeto, quando existe. */
+  cover?: string;
 };
 
 export const CASES: Case[] = [
   {
     id: 'umbraview',
     name: 'UmbraView',
-    kind: 'Hackathon · equipe de 5',
+    kind: 'Hackathon, equipe de 5',
     status: '1º lugar regional · NASA Space Apps 2026',
     headline: 'Onde e quando pousar no polo sul da Lua.',
     problem:
-      'Escolher um local de pouso no polo sul lunar depende de saber quando o Sol e a Terra ficam acima do horizonte — e isso muda com o relevo de cada cratera.',
+      'Escolher um local de pouso no polo sul lunar depende de saber quando o Sol e a Terra ficam acima do horizonte, e isso muda com o relevo de cada cratera.',
     role:
       'Desenvolvi o painel de informações em React (janelas de pouso, nascer e pôr do Sol e da Terra) com testes escritos antes do código, refiz os dados de relevo a partir dos arquivos da NASA com Python e medi o desempenho da cena 3D. Quando um integrante saiu, assumi o vídeo, a identidade visual e o pitch.',
     result:
       '1º lugar entre 15 projetos na etapa Ribeirão Preto do NASA Space Apps Challenge 2026 e indicação como Global Nominee, para o julgamento global da NASA.',
     stack: ['React', 'TypeScript', 'Python', 'Cena 3D', 'TDD', 'GitHub Actions'],
+    figure: { k: '1º de 15', v: 'projetos na etapa Ribeirão Preto' },
+    cover: '/cases/umbraview.webp',
     links: [
       { label: 'Repositório', href: 'https://github.com/EnzoDaun/umbraview' },
       { label: 'Vídeo de submissão', href: 'https://youtu.be/GkN_n3TC-Ts' },
@@ -54,7 +59,7 @@ export const CASES: Case[] = [
   {
     id: 'mintboard',
     name: 'MintBoard',
-    kind: 'SaaS próprio · NexMint Labs',
+    kind: 'SaaS próprio da NexMint',
     status: 'Beta',
     headline: 'CRM com preço fixo para agências digitais brasileiras.',
     problem:
@@ -63,12 +68,13 @@ export const CASES: Case[] = [
       'Co-fundei, arquitetei e desenvolvi da modelagem de domínio ao deploy: multi-tenant por organização, assinatura no Stripe com webhooks idempotentes e automações da rotina de agência com a API da Anthropic (Claude).',
     result: 'Produto próprio em beta, com plano de preço fixo: a conta não sobe a cada pessoa que a agência contrata.',
     stack: ['Next.js', 'NestJS', 'PostgreSQL', 'Prisma', 'Stripe', 'Claude API'],
+    figure: { k: 'Preço fixo', v: 'por agência, não por usuário' },
     links: [],
   },
   {
     id: 'hubml',
     name: 'HubML',
-    kind: 'Sistema interno · em produção',
+    kind: 'Sistema interno',
     status: 'Em produção',
     headline: 'Publicação automatizada de produtos no Mercado Livre.',
     problem:
@@ -78,12 +84,12 @@ export const CASES: Case[] = [
     result: 'Catálogo inteiro publicado sem preenchimento manual e sem dado fabricado.',
     stack: ['NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'API Mercado Livre'],
     links: [],
-    metric: { value: 960, label: 'produtos publicados' },
+    figure: { k: '960', v: 'produtos publicados sem preenchimento manual', count: 960 },
   },
   {
     id: 'linka',
     name: 'Linka Comunicações',
-    kind: 'Experiência · desenvolvedor',
+    kind: 'Experiência profissional',
     status: 'Único dev da empresa',
     headline: 'Sites de clientes, automações e IA aplicada ao dia a dia.',
     problem:
@@ -92,6 +98,7 @@ export const CASES: Case[] = [
       'Como único desenvolvedor, entreguei sites e landing pages de clientes e automatizei rotinas internas com n8n e LLMs, do levantamento à publicação.',
     result: 'Sites no ar para clientes da agência e rotinas manuais trocadas por fluxos automáticos.',
     stack: ['React', 'JavaScript', 'n8n', 'LLMs'],
+    figure: { k: 'Único dev', v: 'responsável por sites e automações' },
     links: [{ label: 'Repositórios no GitHub', href: 'https://github.com/MiguelRibasBerlese?tab=repositories' }],
   },
 ];
