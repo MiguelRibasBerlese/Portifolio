@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import type { Slide } from '../data';
 import { semMovimento } from './motion';
+import { useMedia } from './useMedia';
 
 /* Roda de fotos, no estilo do Photo Wheel (reacthive): os quadros ficam pendurados no
    arco de baixo de um círculo enorme que gira devagar sozinho. Diferente do original:
@@ -28,6 +29,10 @@ export default function PhotoWheel({ slides }: { slides: Slide[] }) {
   const video = useRef<HTMLVideoElement>(null);
   const [aberto, setAberto] = useState<number | null>(null);
   const arrastou = useRef(false);
+  const toqueX = useRef<number | null>(null);
+  // No celular a roda mostrava só pedaços de quadro: lá vira uma faixa de cartões
+  // que se arrasta com o dedo, como os stories, e cada um abre no visualizador.
+  const celular = useMedia('(max-width: 639.98px)');
 
   useEffect(() => {
     const el = secao.current;
@@ -154,7 +159,7 @@ export default function PhotoWheel({ slides }: { slides: Slide[] }) {
         q.removeEventListener('pointerleave', sai);
       });
     };
-  }, []);
+  }, [celular]);
 
   const abrir = (i: number) => {
     if (arrastou.current) return;
@@ -172,6 +177,126 @@ export default function PhotoWheel({ slides }: { slides: Slide[] }) {
   }, [aberto]);
 
   const atual = aberto === null ? null : slides[aberto];
+
+  const visualizador = (
+      <dialog
+        ref={dialog}
+        onClose={() => setAberto(null)}
+        onKeyDown={onKey}
+        onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
+        onTouchStart={(e) => (toqueX.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          if (toqueX.current === null) return;
+          const dx = e.changedTouches[0].clientX - toqueX.current;
+          toqueX.current = null;
+          if (Math.abs(dx) > 50) passar(dx < 0 ? 1 : -1);
+        }}
+        aria-label={atual ? atual.title : 'Visualizador'}
+        className="viewer m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 backdrop:bg-canvas/95 backdrop:backdrop-blur-md"
+      >
+        {atual && aberto !== null && (
+          <div className="pointer-events-none flex h-full flex-col items-center justify-center gap-4 px-4 py-6 md:px-20">
+            <div className="pointer-events-auto flex w-full max-w-[1100px] items-center justify-between text-sm">
+              <p className="font-mono text-xs text-dim">
+                {aberto + 1} / {slides.length}
+              </p>
+              <button
+                type="button"
+                onClick={() => dialog.current?.close()}
+                className="rounded-full border border-line px-4 py-2 text-ink transition-colors hover:border-accent hover:text-accent"
+              >
+                Fechar
+              </button>
+            </div>
+
+            <div className="pointer-events-auto relative flex min-h-0 flex-1 items-center justify-center">
+              {atual.kind === 'video' ? (
+                <video
+                  ref={video}
+                  key={atual.src}
+                  controls
+                  autoPlay
+                  playsInline
+                  poster={atual.poster}
+                  width={atual.w}
+                  height={atual.h}
+                  className="h-full max-h-[78dvh] w-auto rounded-xl bg-surface"
+                >
+                  <source src={atual.src} type="video/mp4" />
+                </video>
+              ) : (
+                <img
+                  key={atual.src}
+                  src={atual.src}
+                  alt={atual.alt}
+                  width={atual.w}
+                  height={atual.h}
+                  className="max-h-[78dvh] w-auto max-w-full rounded-xl object-contain"
+                />
+              )}
+            </div>
+
+            <div className="pointer-events-auto flex w-full max-w-[1100px] items-center gap-4">
+              <button type="button" onClick={() => passar(-1)} aria-label="Anterior" className="viewer__nav">
+                ←
+              </button>
+              <p className="min-w-0 flex-1 text-center text-[15px] leading-snug text-dim">
+                <span className="font-medium text-ink">{atual.title}.</span> {atual.caption}
+              </p>
+              <button type="button" onClick={() => passar(1)} aria-label="Próxima" className="viewer__nav">
+                →
+              </button>
+            </div>
+          </div>
+        )}
+      </dialog>
+  );
+
+  if (celular) {
+    return (
+      <>
+        <section aria-label="Fotos e vídeo dos bastidores" className="py-16">
+          <div className="px-5">
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">Bastidores</p>
+            <h2 className="mt-4 max-w-[18ch] font-display text-[clamp(28px,8vw,40px)] leading-[1.05] tracking-[-0.02em] text-ink">
+              Dois dias de maratona, do código ao pódio.
+            </h2>
+            <p className="mt-3 text-sm text-mute">Deslize para o lado. Toque numa foto para ver inteira.</p>
+          </div>
+          <ul className="strip mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-5 pb-2 [scrollbar-width:none]">
+            {slides.map((s, i) => (
+              <li key={s.src} className="strip__item w-[68vw] max-w-[300px] shrink-0 snap-start scroll-ml-5" style={{ '--n': i } as CSSProperties}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAberto(i);
+                    dialog.current?.showModal();
+                  }}
+                  aria-label={`Ver em tamanho real: ${s.title}`}
+                  className="relative block aspect-[4/5] w-full overflow-hidden rounded-xl bg-surface ring-1 ring-line active:scale-[0.98] transition-transform"
+                >
+                  <img src={thumb(s)} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+                  {s.kind === 'video' && (
+                    <span className="absolute inset-0 grid place-items-center">
+                      <span className="grid size-12 place-items-center rounded-full bg-canvas/70 text-ink ring-1 ring-ink/30 backdrop-blur-sm">
+                        <svg viewBox="0 0 16 16" className="ml-0.5 size-4" aria-hidden>
+                          <path d="M4 2.5v11l9-5.5z" fill="currentColor" />
+                        </svg>
+                      </span>
+                    </span>
+                  )}
+                </button>
+                <p className="mt-3 text-sm font-medium text-ink">{s.title}</p>
+                <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-mute">{s.caption}</p>
+              </li>
+            ))}
+            <li aria-hidden className="w-1 shrink-0" />
+          </ul>
+        </section>
+        {visualizador}
+      </>
+    );
+  }
 
   return (
     <>
@@ -249,70 +374,7 @@ export default function PhotoWheel({ slides }: { slides: Slide[] }) {
         })}
       </section>
 
-      <dialog
-        ref={dialog}
-        onClose={() => setAberto(null)}
-        onKeyDown={onKey}
-        onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
-        aria-label={atual ? atual.title : 'Visualizador'}
-        className="viewer m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 backdrop:bg-canvas/95 backdrop:backdrop-blur-md"
-      >
-        {atual && aberto !== null && (
-          <div className="pointer-events-none flex h-full flex-col items-center justify-center gap-4 px-4 py-6 md:px-20">
-            <div className="pointer-events-auto flex w-full max-w-[1100px] items-center justify-between text-sm">
-              <p className="font-mono text-xs text-dim">
-                {aberto + 1} / {slides.length}
-              </p>
-              <button
-                type="button"
-                onClick={() => dialog.current?.close()}
-                className="rounded-full border border-line px-4 py-2 text-ink transition-colors hover:border-accent hover:text-accent"
-              >
-                Fechar
-              </button>
-            </div>
-
-            <div className="pointer-events-auto relative flex min-h-0 flex-1 items-center justify-center">
-              {atual.kind === 'video' ? (
-                <video
-                  ref={video}
-                  key={atual.src}
-                  controls
-                  autoPlay
-                  playsInline
-                  poster={atual.poster}
-                  width={atual.w}
-                  height={atual.h}
-                  className="h-full max-h-[78dvh] w-auto rounded-xl bg-surface"
-                >
-                  <source src={atual.src} type="video/mp4" />
-                </video>
-              ) : (
-                <img
-                  key={atual.src}
-                  src={atual.src}
-                  alt={atual.alt}
-                  width={atual.w}
-                  height={atual.h}
-                  className="max-h-[78dvh] w-auto max-w-full rounded-xl object-contain"
-                />
-              )}
-            </div>
-
-            <div className="pointer-events-auto flex w-full max-w-[1100px] items-center gap-4">
-              <button type="button" onClick={() => passar(-1)} aria-label="Anterior" className="viewer__nav">
-                ←
-              </button>
-              <p className="min-w-0 flex-1 text-center text-[15px] leading-snug text-dim">
-                <span className="font-medium text-ink">{atual.title}.</span> {atual.caption}
-              </p>
-              <button type="button" onClick={() => passar(1)} aria-label="Próxima" className="viewer__nav">
-                →
-              </button>
-            </div>
-          </div>
-        )}
-      </dialog>
+      {visualizador}
     </>
   );
 }

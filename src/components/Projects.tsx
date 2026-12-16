@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CASES } from '../data';
-import { semMovimento } from './motion';
+import { reveal, semMovimento } from './motion';
+import { useCompacto } from './useMedia';
 import { Eyebrow, Reveal, SplitWords } from './ui';
 
 function Row({ label, children }: { label: string; children: string }) {
@@ -157,7 +158,103 @@ function CaseList() {
   );
 }
 
+/* Versão de toque (celular e tablet em pé): os cases empilhados abertos viravam
+   uma rolagem enorme. Aqui cada case é um cartão curto com o nome, a promessa e
+   o número; tocar abre o resto ali mesmo. Abre um por vez, e o primeiro já vem
+   aberto para mostrar que dá para abrir. */
+function CaseListToque() {
+  const [aberto, setAberto] = useState(0);
+
+  return (
+    <ul className="space-y-3">
+      {CASES.map((c, i) => {
+        const on = aberto === i;
+        return (
+          <li key={c.id} id={`projeto-${c.id}`} {...reveal(i * 0.04)} className="scroll-mt-24">
+            <article className={`rounded-2xl border bg-surface/50 transition-colors duration-300 ${on ? 'border-accent/40' : 'border-line'}`}>
+              <h3>
+                <button
+                  type="button"
+                  aria-expanded={on}
+                  aria-controls={`case-${c.id}`}
+                  onClick={() => setAberto(on ? -1 : i)}
+                  className="grid w-full grid-cols-[1fr_auto] items-start gap-x-4 gap-y-3 p-5 text-left sm:p-7"
+                >
+                  <span className="min-w-0">
+                    <span className="block font-mono text-[10.5px] uppercase tracking-[0.14em] text-accent">{c.status}</span>
+                    <span className="mt-2 block font-display text-[clamp(30px,8.5vw,44px)] font-medium leading-none tracking-[-0.045em] text-ink">
+                      {c.name.split(' ')[0]}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden
+                    className={`mt-1 grid size-11 shrink-0 place-items-center rounded-full border text-lg transition-all duration-300 ${
+                      on ? 'rotate-45 border-accent text-accent' : 'border-line text-dim'
+                    }`}
+                  >
+                    +
+                  </span>
+                  <span className="col-span-2 text-[15px] leading-snug text-dim">{c.headline}</span>
+                  <span className="col-span-2 flex items-baseline gap-3 border-t border-line/70 pt-3">
+                    <span className="font-display text-[26px] font-medium leading-none tracking-[-0.04em] text-accent-hi">{c.figure.k}</span>
+                    <span className="text-[12.5px] leading-snug text-mute">{c.figure.v}</span>
+                  </span>
+                </button>
+              </h3>
+
+              <div
+                id={`case-${c.id}`}
+                className={`grid transition-[grid-template-rows] duration-500 ease-out ${on ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+              >
+                <div className="overflow-hidden" inert={!on}>
+                  <div className="px-5 pb-6 sm:px-7 sm:pb-8">
+                    <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-mute">{c.kind}</p>
+                    <dl className="mt-2 divide-y divide-line/70 border-y border-line/70">
+                      <Row label="Problema">{c.problem}</Row>
+                      <Row label="O que eu fiz">{c.role}</Row>
+                      <Row label="Resultado">{c.result}</Row>
+                    </dl>
+                    <p className="mt-4 font-mono text-[12px] leading-relaxed text-mute">
+                      <span className="sr-only">Tecnologias: </span>
+                      {c.stack.join('  /  ')}
+                    </p>
+                    {c.page && (
+                      <a
+                        href={c.page}
+                        className="mt-5 flex min-h-12 items-center justify-between gap-3 rounded-full border border-accent/50 px-5 text-sm text-ink active:bg-accent active:text-canvas"
+                      >
+                        Ver o case completo, com fotos e vídeo
+                        <span aria-hidden>→</span>
+                      </a>
+                    )}
+                    {c.links.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-x-5">
+                        {c.links.map((l) => (
+                          <a
+                            key={l.href}
+                            href={l.href}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex min-h-11 items-center text-sm text-ink underline decoration-line underline-offset-[6px]"
+                          >
+                            {l.label} ↗
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </article>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export default function Projects() {
+  const toque = useCompacto();
   return (
     <section id="projetos" className="mx-auto max-w-[1200px] px-5 py-20 md:px-10 md:py-28">
       <Reveal>
@@ -175,12 +272,14 @@ export default function Projects() {
         </h2>
         <Reveal delay={0.2}>
           <p className="max-w-[40ch] text-sm leading-[1.6] text-dim">
-            Role para abrir cada case: o problema, o que eu fiz e o que mudou depois.
+            {toque
+              ? 'Toque num projeto para abrir o case: o problema, o que eu fiz e o que mudou depois.'
+              : 'Role para abrir cada case: o problema, o que eu fiz e o que mudou depois.'}
           </p>
         </Reveal>
       </div>
 
-      <CaseList />
+      {toque ? <CaseListToque /> : <CaseList />}
     </section>
   );
 }
