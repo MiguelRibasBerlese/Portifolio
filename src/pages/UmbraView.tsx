@@ -88,7 +88,7 @@ export default function UmbraViewPage() {
           </svg>
           <div className="relative mx-auto max-w-[1280px] px-5 pt-28 pb-24 md:px-10 md:pt-36 md:pb-32">
             <Reveal load>
-              <a href="/#projeto-umbraview" className="inline-flex items-center gap-2 text-sm text-mute transition-colors hover:text-ink">
+              <a href="/#projeto-umbraview" className="inline-flex min-h-11 items-center gap-2 text-sm text-mute transition-colors hover:text-ink">
                 <span aria-hidden>←</span> Todos os projetos
               </a>
             </Reveal>

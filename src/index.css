@@ -430,15 +430,28 @@
   border: 1px solid var(--color-line);
   box-shadow: 6px 6px 0 var(--color-line);
 }
-.btn:hover,
+/* No toque o :hover gruda depois do toque; o efeito fica só para mouse. */
+@media (hover: hover) {
+  .btn:hover {
+    transform: translateY(4px);
+  }
+  .btn--primary:hover {
+    box-shadow: 2px 2px 0 var(--color-accent-deep);
+  }
+  .btn--ghost:hover {
+    box-shadow: 2px 2px 0 var(--color-line);
+  }
+  .btn:hover .btn__disk {
+    left: 0;
+    width: 100%;
+  }
+}
 .btn:focus-visible {
   transform: translateY(4px);
 }
-.btn--primary:hover,
 .btn--primary:focus-visible {
   box-shadow: 2px 2px 0 var(--color-accent-deep);
 }
-.btn--ghost:hover,
 .btn--ghost:focus-visible {
   box-shadow: 2px 2px 0 var(--color-line);
 }
@@ -471,7 +484,6 @@
     left 0.45s var(--ease-expo),
     width 0.45s var(--ease-expo);
 }
-.btn:hover .btn__disk,
 .btn:focus-visible .btn__disk {
   left: 0;
   width: 100%;
@@ -1104,5 +1116,44 @@
   }
   .umbra-limb .umbra-sun {
     offset-distance: 60%;
+  }
+}
+
+/* ---------- Toque: alvos de pelo menos 44 px e respiro do entalhe ---------- */
+@media (pointer: coarse) {
+  .toque-alvo a,
+  footer ul a,
+  .case-card a,
+  nav[aria-label='Principal'] > div > a:first-child,
+  footer a[href$='#top'] {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  footer ul {
+    gap: 0 !important;
+  }
+}
+nav[aria-label='Principal'] > div {
+  padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 768px) {
+  nav[aria-label='Principal'] > div {
+    padding-left: max(2.5rem, env(safe-area-inset-left, 0px));
+    padding-right: max(2.5rem, env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Faixa de fotos do celular (PhotoWheel): os cartões entram em cascata. */
+.strip::-webkit-scrollbar {
+  display: none;
+}
+.strip__item {
+  animation: reveal-up 0.8s var(--ease-expo) calc(0.1s + var(--n, 0) * 0.06s) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip__item {
+    animation: none;
   }
 }
