@@ -1,3 +1,4 @@
+import { Logo } from './Logo';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { LINKS as SOCIAL, WA_ORCAMENTO } from '../data';
@@ -8,6 +9,7 @@ import { LINKS as SOCIAL, WA_ORCAMENTO } from '../data';
 
 const LINKS = [
   { href: '#projetos', label: 'Projetos' },
+  { href: '/umbraview/', label: 'UmbraView' },
   { href: '#trajetoria', label: 'Trajetória' },
   { href: '#nexmint', label: 'NexMint' },
   { href: '#stack', label: 'Stack' },
@@ -16,10 +18,14 @@ const LINKS = [
 
 const i = (n: number) => ({ '--i': n }) as CSSProperties;
 
-export default function Nav() {
+/** Fora da home, `base` é '/' e as âncoras viram '/#secao'. */
+export default function Nav({ base = '' }: { base?: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState('');
+  const [active, setActive] = useState(() =>
+    typeof location !== 'undefined' && location.pathname.startsWith('/umbraview') ? '/umbraview/' : '',
+  );
+  const link = (href: string) => (href.startsWith('#') ? base + href : href);
   const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -46,7 +52,10 @@ export default function Nav() {
   }, [open]);
 
   useEffect(() => {
-    const sections = LINKS.map((l) => document.querySelector(l.href)).filter((el): el is Element => el !== null);
+    if (base) return;
+    const sections = LINKS.filter((l) => l.href.startsWith('#'))
+      .map((l) => document.querySelector(l.href))
+      .filter((el): el is Element => el !== null);
     const io = new IntersectionObserver(
       (entries) => {
         const visible = entries.find((e) => e.isIntersecting);
@@ -56,7 +65,7 @@ export default function Nav() {
     );
     sections.forEach((s) => io.observe(s));
     return () => io.disconnect();
-  }, []);
+  }, [base]);
 
   return (
     <>
@@ -67,8 +76,8 @@ export default function Nav() {
         }`}
       >
         <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-5 md:px-10">
-          <a href="#top" className="font-mono text-sm tracking-[-0.01em] text-ink transition-opacity hover:opacity-70">
-            miguel<span className="text-accent">.</span>berlese
+          <a href={link('#top')} aria-label="Miguel Berlese, início" className="transition-opacity hover:opacity-70">
+            <Logo />
           </a>
 
           <div className="flex items-center gap-2 md:gap-5">
@@ -117,7 +126,7 @@ export default function Nav() {
               {LINKS.map((l, n) => (
                 <li key={l.href} className="kn__mask">
                   <a
-                    href={l.href}
+                    href={link(l.href)}
                     tabIndex={open ? 0 : -1}
                     onClick={() => setOpen(false)}
                     aria-current={active === l.href ? 'true' : undefined}

@@ -4,7 +4,10 @@ import { reveal } from './motion';
 import { Eyebrow, Reveal } from './ui';
 
 /* Stack como "onde eu usei": a camada escolhida à esquerda abre, à direita,
-   cada ferramenta com um exemplo real. Sem nota, sem barra de porcentagem. */
+   cada ferramenta com um exemplo real. Sem nota, sem barra de porcentagem.
+   A lista troca inteira a cada aba (key), então a entrada é uma animação CSS
+   própria: o data-reveal só é observado uma vez, na montagem da página, e
+   deixava as linhas novas invisíveis. */
 export default function Stack() {
   const [active, setActive] = useState(0);
   const l = STACK[active];
@@ -35,7 +38,6 @@ export default function Stack() {
                   aria-selected={on}
                   aria-controls="stack-painel"
                   onClick={() => setActive(i)}
-                  onMouseEnter={() => setActive(i)}
                   {...reveal(i * 0.05)}
                   className={`relative shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-left text-sm transition-colors lg:rounded-none lg:border-0 lg:border-b lg:border-line lg:px-0 lg:py-4 lg:font-display lg:text-lg lg:tracking-[-0.015em] ${
                     on ? 'border-accent text-ink lg:text-ink' : 'border-line text-mute hover:text-ink'
@@ -58,9 +60,8 @@ export default function Stack() {
             {l.tools.map((t, j) => (
               <li
                 key={t.name}
-                data-reveal="load"
                 style={{ ['--d' as string]: `${j * 0.05}s` }}
-                className="grid gap-1 border-b border-line py-5 sm:grid-cols-[180px_1fr] sm:gap-8"
+                className="stack-in grid gap-1 border-b border-line py-5 sm:grid-cols-[180px_1fr] sm:gap-8"
               >
                 <span className="font-mono text-[13px] text-accent">{t.name}</span>
                 <span className="text-[15px] leading-[1.6] text-dim">{t.use}</span>

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { CASES } from '../data';
 import { reveal } from './motion';
-import Hackathon from './Hackathon';
 import { Eyebrow, Reveal, SplitWords } from './ui';
 
 function Row({ label, children }: { label: string; children: string }) {
@@ -78,6 +77,16 @@ function CaseList() {
                         <span className="sr-only">Tecnologias: </span>
                         {c.stack.join('  /  ')}
                       </p>
+                      {c.page && (
+                        <a
+                          href={c.page}
+                          tabIndex={on ? 0 : -1}
+                          className="group/cta inline-flex items-center gap-3 rounded-full border border-accent/50 px-5 py-2.5 text-sm text-ink transition-colors hover:bg-accent hover:text-canvas"
+                        >
+                          Ver o case completo, com fotos e vídeo
+                          <span aria-hidden className="transition-transform group-hover/cta:translate-x-1">→</span>
+                        </a>
+                      )}
                       {c.links.length > 0 && (
                         <div className="flex flex-wrap gap-x-5 gap-y-2">
                           {c.links.map((l) => (
@@ -130,7 +139,6 @@ export default function Projects() {
       </div>
 
       <CaseList />
-      <Hackathon />
     </section>
   );
 }

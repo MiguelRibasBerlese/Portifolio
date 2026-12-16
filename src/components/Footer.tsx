@@ -1,3 +1,4 @@
+import { Logo } from './Logo';
 import { useEffect, useId, useRef } from 'react';
 import { LINKS, WA_ORCAMENTO } from '../data';
 import { semMovimento } from './motion';
@@ -28,12 +29,15 @@ function bell(bars: number, peak: number, valley: number) {
 
 const NAV = [
   { href: '#projetos', label: 'Projetos' },
+  { href: '/umbraview/', label: 'Case UmbraView' },
   { href: '#trajetoria', label: 'Trajetória' },
   { href: '#nexmint', label: 'NexMint' },
   { href: '#stack', label: 'Stack' },
 ];
 
-export default function Footer() {
+/** Fora da home, `base` é '/' e as âncoras viram '/#secao'. */
+export default function Footer({ base = '' }: { base?: string }) {
+  const link = (href: string) => (href.startsWith('#') ? base + href : href);
   const id = useId().replace(/:/g, '');
   const glow = useRef<HTMLDivElement>(null);
   const bars = bell(9, 0.98, 0.55);
@@ -74,9 +78,9 @@ export default function Footer() {
       <div className="mx-auto max-w-[1200px] px-5 pt-14 md:px-10">
         <div className="grid gap-10 pb-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
           <div>
-            <a href="#top" className="font-mono text-sm text-ink">
-              miguel<span className="text-accent">.</span>berlese
-            </a>
+            <a href={link('#top')} className="font-mono text-sm text-ink">
+            <Logo />
+          </a>
             <p className="mt-4 max-w-[34ch] text-sm leading-[1.6] text-dim">
               Full stack em Ribeirão Preto. Sites, sistemas e IA aplicada, do escopo ao deploy, pela NexMint Labs.
             </p>
@@ -86,7 +90,7 @@ export default function Footer() {
             <ul className={`${col} mt-4 flex flex-col gap-3 text-mute`}>
               {NAV.map((n) => (
                 <li key={n.href}>
-                  <a href={n.href} className="transition-colors hover:text-ink">
+                  <a href={link(n.href)} className="transition-colors hover:text-ink">
                     {n.label}
                   </a>
                 </li>
@@ -132,7 +136,7 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#nexmint" className="hover:text-ink">
+                <a href={link('#nexmint')} className="hover:text-ink">
                   Preços
                 </a>
               </li>

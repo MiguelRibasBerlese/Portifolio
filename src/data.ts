@@ -33,6 +33,8 @@ export type Case = {
   figure: { k: string; v: string; count?: number };
   /** Capa real do projeto, quando existe. */
   cover?: string;
+  /** Página própria com o case completo, quando existe. */
+  page?: string;
 };
 
 export const CASES: Case[] = [
@@ -51,6 +53,7 @@ export const CASES: Case[] = [
     stack: ['React', 'TypeScript', 'Python', 'Cena 3D', 'TDD', 'GitHub Actions'],
     figure: { k: '1º de 15', v: 'projetos na etapa Ribeirão Preto' },
     cover: '/cases/umbraview.webp',
+    page: '/umbraview/',
     links: [
       { label: 'Repositório', href: 'https://github.com/EnzoDaun/umbraview' },
       { label: 'Vídeo de submissão', href: 'https://youtu.be/GkN_n3TC-Ts' },
@@ -106,7 +109,7 @@ export const CASES: Case[] = [
 export const TIMELINE = [
   {
     when: 'Hoje',
-    title: 'Co-fundador e desenvolvedor · NexMint Labs',
+    title: 'Co-fundador e engenheiro de software · NexMint Labs',
     text: 'Sites, sistemas e SaaS sob medida para pequenas e médias empresas. Do escopo ao deploy.',
   },
   {
@@ -230,17 +233,6 @@ export const PROCESS = [
 ];
 
 /** Bastidores do NASA Space Apps 2026. Fotos e vídeo da própria equipe. */
-export const HACKATHON = {
-  video: { src: '/umbraview/bastidores.mp4', poster: '/umbraview/bastidores-poster.webp' },
-  photos: [
-    { title: 'Classificação final', src: '/umbraview/ranking-classificacao.webp', w: 459, h: 900, alt: 'Classificação final do julgamento local: UmbraView em 1º lugar entre 15 projetos, como Global Nominee' },
-    { title: 'Código na tela', src: '/umbraview/monitores.webp', w: 1200, h: 900, alt: 'Monitores com o código do UmbraView aberto durante a maratona' },
-    { title: 'Pausa na maratona', src: '/umbraview/pausa.webp', w: 1200, h: 675, alt: 'Parte da equipe numa pausa durante o hackathon' },
-    { title: 'Rumo à fase global', src: '/umbraview/ranking-fase-global.webp', w: 459, h: 900, alt: 'Anúncio oficial: UmbraView vai para a fase global do NASA Space Apps Challenge' },
-    { title: 'Umbra Team', src: '/umbraview/equipe-reuniao.webp', w: 900, h: 1200, alt: 'Equipe Umbra Team reunida alinhando a entrega' },
-  ],
-};
-
 /** Blocos da esfera do fechamento: telas reais (este site, UmbraView) e fotos
     do hackathon. A legenda aparece quando a pessoa clica num bloco. */
 export const CLOSING_TILES = [
@@ -260,3 +252,158 @@ export const CLOSING_TILES = [
   { src: '/tiles/site-trajetoria.webp', title: 'Trajetória', tag: 'UNAERP · Linka · NexMint' },
   { src: '/tiles/hack-global.webp', title: 'Rumo à fase global', tag: 'NASA Space Apps 2026' },
 ];
+
+/* ---------- Página do case UmbraView (/umbraview/) ---------- */
+
+export type Slide =
+  | { kind: 'video'; src: string; poster: string; w: number; h: number; title: string; caption: string }
+  | { kind: 'image'; src: string; w: number; h: number; alt: string; title: string; caption: string };
+
+/** Carrossel na ordem da história: maratona, equipe, anúncio e resultado. */
+export const UMBRA_SLIDES: Slide[] = [
+  {
+    kind: 'video',
+    src: '/umbraview/bastidores.mp4',
+    poster: '/umbraview/bastidores-poster.webp',
+    w: 540,
+    h: 960,
+    title: 'Bastidores',
+    caption: 'Os bastidores da maratona, da ideia ao pitch para a banca.',
+  },
+  {
+    kind: 'image',
+    src: '/umbraview/monitores.webp',
+    w: 1200,
+    h: 900,
+    alt: 'Monitores com o código do UmbraView aberto durante a maratona',
+    title: 'Código na tela',
+    caption: 'O UmbraView tomando forma nas telas durante a maratona.',
+  },
+  {
+    kind: 'image',
+    src: '/umbraview/equipe-reuniao.webp',
+    w: 900,
+    h: 1200,
+    alt: 'Equipe Umbra Team reunida alinhando a entrega',
+    title: 'Umbra Team',
+    caption: 'A equipe reunida para alinhar a entrega.',
+  },
+  {
+    kind: 'image',
+    src: '/umbraview/pausa.webp',
+    w: 1200,
+    h: 675,
+    alt: 'Parte da equipe numa pausa durante o hackathon',
+    title: 'Pausa na maratona',
+    caption: 'Parte da equipe numa pausa entre uma rodada e outra.',
+  },
+  {
+    kind: 'image',
+    src: '/umbraview/ranking-anuncio.webp',
+    w: 459,
+    h: 900,
+    alt: 'Anúncio do julgamento local do NASA Space Apps Ribeirão Preto: quem vai representar a cidade na fase global',
+    title: 'O anúncio',
+    caption: 'A banca local avaliou os 15 projetos e escolheu dois para a fase global.',
+  },
+  {
+    kind: 'image',
+    src: '/umbraview/ranking-classificacao.webp',
+    w: 459,
+    h: 900,
+    alt: 'Classificação final do julgamento local: UmbraView em 1º lugar entre 15 projetos, como Global Nominee',
+    title: '1º de 15',
+    caption: 'UmbraView em primeiro na classificação de Ribeirão Preto.',
+  },
+  {
+    kind: 'image',
+    src: '/umbraview/ranking-fase-global.webp',
+    w: 459,
+    h: 900,
+    alt: 'Anúncio oficial: UmbraView vai para a fase global do NASA Space Apps Challenge',
+    title: 'Rumo à fase global',
+    caption: 'Global Nominee: o projeto segue para o julgamento global da NASA.',
+  },
+];
+
+export const UMBRA = {
+  live: 'https://enzodaun.github.io/umbraview/',
+  repo: 'https://github.com/EnzoDaun/umbraview',
+  video: 'https://youtu.be/GkN_n3TC-Ts',
+  challenge: 'Lunar Landing Site Navigator',
+  facts: [
+    { k: '1º de 15', v: 'projetos na etapa Ribeirão Preto' },
+    { k: 'Global', v: 'Nominee, segue para o julgamento da NASA' },
+    { k: '2 dias', v: 'de maratona, 14 e 15 de novembro de 2026' },
+    { k: '5', v: 'pessoas na Umbra Team' },
+  ],
+  features: [
+    {
+      t: 'A Lua inteira em 3D',
+      d: 'Cor e relevo reais da NASA, com rotação e zoom. Perto do polo sul, o terreno fino de 80 m mostra até as crateras pequenas, com a luz do Sol da data escolhida.',
+    },
+    {
+      t: 'Um clique escolhe o local',
+      d: 'Qualquer ponto da Lua. O painel mostra o Sol e a Terra agora, o próximo pôr do Sol, a luz ao longo do período e as janelas de pouso.',
+    },
+    {
+      t: 'O céu visto do chão',
+      d: 'O contorno do horizonte em 360° com o caminho do Sol e da Terra: linha cheia onde aparecem, tracejada onde o relevo esconde.',
+    },
+    {
+      t: 'Linha do tempo das janelas',
+      d: 'Sol, Terra e janelas de pouso no período, com um cursor que marca a hora no gráfico e pode virar a data do cálculo.',
+    },
+    {
+      t: 'Mapa de áreas de pouso',
+      d: 'Um botão pinta sobre a Lua os lugares com janela de pouso no período. O cálculo roda num Worker, sem travar a tela.',
+    },
+    {
+      t: 'Locais reais da Artemis III',
+      d: 'Lista com o pouso da IM-2 e o centro de 7 das 9 regiões candidatas da Artemis III, que também funciona só pelo teclado.',
+    },
+  ],
+  engine: [
+    {
+      t: 'Dados da NASA',
+      d: 'Modelos de elevação LOLA do polo sul até 84°S, recortados dos arquivos originais por scripts próprios. No resto da Lua, relevo global de 1,9 km por pixel, com aviso de resultado aproximado.',
+    },
+    {
+      t: 'Conferido com a NASA e o JPL',
+      d: 'O horizonte calculado foi comparado com os mapas de visibilidade da NASA, e as posições do Sol e da Terra com o SPICE do JPL e o pyproj.',
+    },
+    {
+      t: 'Tudo no navegador',
+      d: 'Site estático, sem servidor: o motor calcula horizonte, Sol e Terra hora a hora direto na máquina de quem acessa.',
+    },
+    {
+      t: 'Qualidade de produto',
+      d: 'CI roda lint, testes e build em todo PR. O contraste de cada par de cores do tema é verificado por teste. Uso de IA declarado e licença MIT.',
+    },
+  ],
+  myPart: [
+    {
+      t: 'Painel de informações',
+      d: 'Construí em React o painel do local escolhido: janelas de pouso, nascer e pôr do Sol e da Terra, com os testes escritos antes do código.',
+    },
+    {
+      t: 'Dados de relevo',
+      d: 'Refiz em Python os dados de relevo a partir dos arquivos originais da NASA.',
+    },
+    {
+      t: 'Desempenho da cena 3D',
+      d: 'Medi o desempenho da cena 3D, que desenha a Lua inteira e o terreno fino do polo.',
+    },
+    {
+      t: 'Vídeo, identidade e pitch',
+      d: 'Quando um integrante saiu, assumi o vídeo de submissão, a identidade visual e a apresentação para a banca.',
+    },
+  ],
+  team: [
+    'Enzo Shimada Daun',
+    'Mateus Berlingieri Lusvarghi',
+    'Marco Antônio Lonardon Júnior',
+    'Miguel Ribas Berlese',
+    'Rechierli Campelo Simões Barrozo',
+  ],
+};

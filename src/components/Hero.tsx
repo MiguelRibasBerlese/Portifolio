@@ -34,7 +34,7 @@ export default function Hero() {
 
       <div className="relative mx-auto flex min-h-[100dvh] max-w-[1280px] flex-col px-5 pt-24 md:px-10 lg:pt-28">
         <h1 className="hero__name relative z-0 select-none font-display font-bold uppercase leading-[0.8] tracking-[-0.055em]">
-          <span className="sr-only">Miguel Berlese, desenvolvedor full stack e co-fundador da NexMint Labs</span>
+          <span className="sr-only">Miguel Berlese, engenheiro de software full stack e co-fundador da NexMint Labs</span>
           <span aria-hidden {...up(0.05)} className="block text-accent">
             Miguel
           </span>
@@ -56,8 +56,10 @@ export default function Hero() {
         <div className="relative z-20 -mt-24 grid gap-10 bg-gradient-to-t from-canvas from-60% to-transparent pb-10 pt-24 lg:mt-auto lg:grid-cols-[minmax(0,390px)_1fr_minmax(0,280px)] lg:bg-none lg:pb-12 lg:pt-0">
           <div>
             <p {...up(0.4)} className="font-mono text-[11px] uppercase tracking-[0.16em] text-dim">
-              Full stack <span className="text-accent">/</span> co-fundador <span className="text-accent">/</span>{' '}
-              NexMint
+              <span className="block text-ink">Engenheiro de software</span>
+              <span className="mt-1.5 block">
+                Full stack <span className="text-accent">/</span> co-fundador da NexMint
+              </span>
             </p>
             <p
               {...up(0.48)}
