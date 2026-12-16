@@ -1,6 +1,6 @@
 import Nav from '../components/Nav';
 import Footer from '../components/Footer';
-import Carousel from '../components/Carousel';
+import PhotoWheel from '../components/PhotoWheel';
 import { Btn, Eyebrow, MotionProvider, Reveal } from '../components/ui';
 import { UMBRA, UMBRA_SLIDES, WA_ORCAMENTO } from '../data';
 
@@ -97,9 +97,9 @@ export default function UmbraViewPage() {
           </div>
         </header>
 
-        <Secao id="bastidores" eyebrow="Bastidores" titulo="Dois dias de maratona, do código ao pódio.">
-          <Carousel slides={UMBRA_SLIDES} label="Fotos e vídeo dos bastidores do UmbraView" />
-        </Secao>
+        <div id="bastidores" className="border-y border-line">
+          <PhotoWheel slides={UMBRA_SLIDES} />
+        </div>
 
         <Secao id="problema" eyebrow="O problema" titulo="No polo sul da Lua, a luz depende de cada cratera.">
           <Reveal>
