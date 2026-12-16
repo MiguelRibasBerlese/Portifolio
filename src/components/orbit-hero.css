@@ -1,0 +1,513 @@
+/* Hero orbital — adaptado do "orbit-cards-hero" do 21st.dev.
+   O palco original é fixo em 1440x981 e escalado. Aqui o texto saiu do palco
+   (é HTML responsivo normal) e o palco virou só a cena: retrato, anel 3D,
+   cartões e cantos. Recortes do palco por breakpoint ficam no Hero.tsx. */
+
+.oh-box {
+  width: 100%;
+  /* Corta só embaixo: os cartões sobem ao lado do texto, o anel não invade a faixa de prova. */
+  clip-path: inset(-100vh -100vw 0 -100vw);
+  height: var(--oh-h, 541px);
+}
+.oh-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 981px;
+  transform: translate(var(--oh-x, 0px), var(--oh-y, -440px)) scale(var(--oh-s, 1));
+  transform-origin: 0 0;
+  font-family: Inter, system-ui, sans-serif;
+  color: #f1f5f4;
+  line-height: normal;
+  letter-spacing: normal;
+  text-align: left;
+  pointer-events: none;
+}
+.oh-stage .card {
+  pointer-events: auto;
+}
+:where(.oh-stage *) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+.oh-stage .abs {
+  position: absolute;
+}
+
+/* ---------- cena: o retrato dentro do anel ---------- */
+.oh-stage .scene {
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 981px;
+  perspective: 1980px;
+  perspective-origin: 907px 908px;
+  pointer-events: none;
+}
+.oh-stage .world {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.oh-stage .halo {
+  position: absolute;
+  left: 420px;
+  top: 420px;
+  width: 600px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 184 170 / 0.28), transparent);
+  filter: blur(40px);
+}
+.oh-stage .man {
+  position: absolute;
+  left: 409px;
+  top: 384px;
+  width: 640px;
+  height: 480px;
+  max-width: none;
+  transform: translateZ(0);
+}
+.oh-stage .ringwrap {
+  position: absolute;
+  left: 729px;
+  top: 850px;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.oh-stage .orb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(15.7deg) rotateZ(-2.8deg);
+}
+.oh-stage .spin,
+.oh-stage .pnl {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+}
+.oh-stage .path {
+  position: absolute;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 184 170 / 0.35);
+  clip-path: inset(0 0 50% 0);
+}
+.oh-stage .st {
+  position: absolute;
+  overflow: hidden;
+  transition: opacity 0.5s;
+}
+.oh-stage .pn {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.oh-stage .pn.glass {
+  background: linear-gradient(100deg, #10171b, #1a2429 42%, #0d1316);
+  box-shadow:
+    inset 0 0 0 1px rgb(69 227 211 / 0.22),
+    inset 0 -14px 24px rgb(0 0 0 / 0.25);
+}
+.oh-stage .pn.tile {
+  background: #151b1f center / cover no-repeat;
+  box-shadow: inset 0 0 0 2px rgb(69 227 211 / 0.35);
+}
+.oh-stage .pn.drk {
+  background: linear-gradient(90deg, #063d36, #00b8aa 65%, #45e3d3);
+}
+.oh-stage .pn .ct {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.35s;
+}
+.oh-stage .bk .pn .ct {
+  opacity: 0;
+}
+.oh-stage .bk .pn,
+.oh-stage .bk .pn.tile,
+.oh-stage .bk .pn.drk {
+  background: #0b1114 !important;
+  box-shadow: inset 0 0 0 1px rgb(30 38 43 / 0.9);
+}
+.oh-stage .pn i {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  width: 27px;
+  height: 27px;
+  margin-top: -13.5px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font: 600 10px/1 'JetBrains Mono', ui-monospace, monospace;
+  font-style: normal;
+  color: #06080a;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+.oh-stage .pn b {
+  position: absolute;
+  left: 58px;
+  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-size: 19.5px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: #f1f5f4;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.oh-stage .pn small {
+  position: absolute;
+  left: 58px;
+  font-size: 10.6px;
+  color: #a3aeac;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+.oh-stage .ic-a { background: linear-gradient(150deg, #8ff5ea, #00b8aa); }
+.oh-stage .ic-b { background: linear-gradient(150deg, #b9f0ff, #3fb6e0); }
+.oh-stage .ic-c { background: linear-gradient(150deg, #d8ffb0, #6fd66a); }
+.oh-stage .ic-d { background: linear-gradient(150deg, #c9d6ff, #7c8cf0); }
+.oh-stage .ic-e { background: linear-gradient(150deg, #ffe0b0, #f0a24a); }
+.oh-stage .ic-f { background: linear-gradient(150deg, #45e3d3, #0a6e5c); }
+
+/* linhas que ligam os cartões ao anel */
+.oh-stage .lines {
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 981px;
+  pointer-events: none;
+  overflow: visible;
+}
+.oh-stage .lines path {
+  fill: none;
+  stroke: #24323a;
+  stroke-width: 1.1;
+}
+.oh-stage .lines .pulse {
+  stroke: #45e3d3;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 26 600;
+  animation: oh-pulse 5.5s cubic-bezier(0.45, 0, 0.3, 1) 2.6s infinite both;
+}
+.oh-stage .lines .pulse.r {
+  animation-delay: 4.4s;
+}
+
+/* ---------- cartões flutuantes ---------- */
+.oh-stage .card {
+  position: absolute;
+  display: block;
+  border-radius: 24px;
+  background: rgb(13 17 20 / 0.92);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 0 0 1px #1e262b,
+    0 22px 40px -22px rgb(0 0 0 / 0.8);
+  backdrop-filter: blur(10px);
+  transition: box-shadow 0.3s;
+}
+.oh-stage .card:hover,
+.oh-stage .card:focus-visible {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 0 0 1px rgb(0 184 170 / 0.7),
+    0 22px 50px -18px rgb(0 184 170 / 0.35);
+  outline: none;
+}
+.oh-stage .cardL {
+  left: 96px;
+  top: 300px;
+  width: 214px;
+  height: 200px;
+  transform: rotate(-6deg);
+}
+.oh-stage .cardR {
+  left: 1126px;
+  top: 384px;
+  width: 206px;
+  height: 192px;
+  transform: rotate(8deg);
+  border-radius: 22px;
+}
+.oh-stage .float {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.oh-stage .wave {
+  position: absolute;
+  left: 30px;
+  top: 30px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgb(0 184 170 / 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4px;
+}
+.oh-stage .wave b {
+  width: 2px;
+  border-radius: 2px;
+  background: #45e3d3;
+  animation: oh-eq 1.2s ease-in-out infinite;
+}
+.oh-stage .wave b:nth-child(1) { height: 5px; animation-delay: -0.2s; }
+.oh-stage .wave b:nth-child(2) { height: 11px; animation-delay: -0.5s; }
+.oh-stage .wave b:nth-child(3) { height: 16px; animation-delay: -0.1s; }
+.oh-stage .wave b:nth-child(4) { height: 11px; animation-delay: -0.7s; }
+.oh-stage .wave b:nth-child(5) { height: 5px; animation-delay: -0.35s; }
+.oh-stage .card h4 {
+  position: absolute;
+  left: 30px;
+  top: 84px;
+  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-size: 18px;
+  line-height: 21px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: #f1f5f4;
+}
+.oh-stage .card p {
+  position: absolute;
+  left: 30px;
+  top: 134px;
+  font-size: 13.5px;
+  line-height: 17px;
+  color: #a3aeac;
+  letter-spacing: -0.01em;
+}
+.oh-stage .card h4 em {
+  font-style: normal;
+  color: #45e3d3;
+}
+.oh-stage .chips {
+  position: absolute;
+  left: 30px;
+  top: 28px;
+  display: flex;
+}
+.oh-stage .chips i {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  margin-right: -8px;
+  display: grid;
+  place-items: center;
+  font: 600 9.5px/1 'JetBrains Mono', ui-monospace, monospace;
+  font-style: normal;
+  color: #06080a;
+  box-shadow: 0 0 0 2px #0d1114;
+}
+.oh-stage .chips i.plus {
+  background: #151b1f;
+  color: #45e3d3;
+  font-size: 17px;
+  font-weight: 300;
+}
+
+/* selo girando */
+.oh-stage .badge {
+  left: 1262px;
+  top: 190px;
+  width: 92px;
+  height: 92px;
+}
+.oh-stage .badge .oh-spinner {
+  width: 92px;
+  height: 92px;
+  animation: oh-spin 22s linear infinite;
+}
+.oh-stage .badge text {
+  font: 600 8.4px Inter, sans-serif;
+  letter-spacing: 0.2em;
+  fill: #a3aeac;
+}
+.oh-stage .badge .star {
+  position: absolute;
+  left: 31.5px;
+  top: 31.5px;
+  width: 29px;
+  height: 29px;
+}
+
+/* cantos */
+.oh-stage .tl-line,
+.oh-stage .br-line {
+  width: 29px;
+  height: 2px;
+  background: #24323a;
+  border-radius: 1px;
+}
+.oh-stage .tl-line { left: 84px; top: 731px; }
+.oh-stage .br-line { left: 1196px; top: 814px; }
+.oh-stage .corner-txt {
+  font-size: 15.5px;
+  line-height: 20px;
+  color: #6b7775;
+  letter-spacing: -0.01em;
+}
+.oh-stage .corner-txt strong {
+  color: #a3aeac;
+  font-weight: 500;
+}
+.oh-stage .trusted { left: 84px; top: 747px; }
+.oh-stage .calm { left: 1242px; top: 806px; }
+.oh-stage .techs {
+  left: 84px;
+  top: 806px;
+  display: flex;
+}
+.oh-stage .techs i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  margin-right: -8px;
+  display: grid;
+  place-items: center;
+  background: #151b1f;
+  font: 600 9.5px/1 'JetBrains Mono', ui-monospace, monospace;
+  font-style: normal;
+  color: #a3aeac;
+  box-shadow: 0 0 0 2.5px #06080a;
+}
+.oh-stage .techs i.plus {
+  background: #00b8aa;
+  color: #06080a;
+  font-size: 18px;
+  font-weight: 400;
+}
+.oh-stage .br-star {
+  left: 1243px;
+  top: 768px;
+  width: 22px;
+  height: 24px;
+}
+
+/* ---------- movimento ---------- */
+@keyframes oh-head {
+  from { opacity: 0; transform: translateY(70px) scale(0.96); filter: blur(14px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes oh-popL {
+  from { opacity: 0; transform: rotate(-16deg) translate(-30px, 20px) scale(0.86); filter: blur(8px); }
+  to { opacity: 1; transform: rotate(-6deg); filter: none; }
+}
+@keyframes oh-popR {
+  from { opacity: 0; transform: rotate(18deg) translate(30px, 20px) scale(0.86); filter: blur(8px); }
+  to { opacity: 1; transform: rotate(8deg); filter: none; }
+}
+@keyframes oh-floatA {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 -9px; rotate: -1.2deg; }
+}
+@keyframes oh-floatB {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 -8px; rotate: 1.4deg; }
+}
+@keyframes oh-draw {
+  from { stroke-dashoffset: var(--len); }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes oh-pulse {
+  0% { stroke-dashoffset: 26; opacity: 0; }
+  8% { opacity: 1; }
+  55% { opacity: 1; }
+  70%, 100% { stroke-dashoffset: -330; opacity: 0; }
+}
+@keyframes oh-spin { to { transform: rotate(360deg); } }
+@keyframes oh-twinkle {
+  0%, 100% { transform: scale(1) rotate(0); }
+  50% { transform: scale(0.78) rotate(45deg); }
+}
+@keyframes oh-eq {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.45); }
+}
+@keyframes oh-pop {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes oh-rise {
+  from { opacity: 0; translate: 0 18px; filter: blur(12px); }
+  to { opacity: 1; translate: 0 0; filter: blur(0); }
+}
+@keyframes oh-ringin {
+  from { transform: translateY(60px) scale(0.72); }
+  to { transform: none; }
+}
+@keyframes oh-facein {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.oh-stage .man { animation: oh-head 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s both; }
+.oh-stage .halo { animation: oh-facein 2s ease 0.6s both; }
+.oh-stage .ringwrap { animation: oh-ringin 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.7s both; }
+.oh-stage .st,
+.oh-stage .path { animation: oh-facein 1.2s ease 0.9s both; }
+.oh-stage .cardL { animation: oh-popL 1.1s cubic-bezier(0.2, 1.25, 0.35, 1) 1.05s both; }
+.oh-stage .cardR { animation: oh-popR 1.1s cubic-bezier(0.2, 1.25, 0.35, 1) 1.2s both; }
+.oh-stage .cardL .float { animation: oh-floatA 6s ease-in-out 2.2s infinite; }
+.oh-stage .cardR .float { animation: oh-floatB 6.8s ease-in-out 2.6s infinite; }
+.oh-stage .lines .base {
+  stroke-dasharray: var(--len);
+  animation: oh-draw 1.3s cubic-bezier(0.5, 0, 0.2, 1) 1.5s both;
+}
+.oh-stage .badge { animation: oh-pop 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) 1s both; }
+.oh-stage .badge .star,
+.oh-stage .br-star { animation: oh-twinkle 4s ease-in-out 2s infinite; }
+.oh-stage .corner { animation: oh-rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) 1.25s both; }
+.oh-stage .techs i { animation: oh-pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.oh-stage .techs i:nth-child(1) { animation-delay: 1.4s; }
+.oh-stage .techs i:nth-child(2) { animation-delay: 1.48s; }
+.oh-stage .techs i:nth-child(3) { animation-delay: 1.56s; }
+.oh-stage .techs i:nth-child(4) { animation-delay: 1.64s; }
+.oh-stage .techs i:nth-child(5) { animation-delay: 1.74s; }
+
+/* Celular e tablet: só a janela central do palco (retrato + anel).
+   Cartões, selo e cantos saem; a mesma informação está no texto e na faixa de prova. */
+@media (max-width: 1023.98px) {
+  .oh-box {
+    overflow: hidden;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+  .oh-stage .card,
+  .oh-stage .badge,
+  .oh-stage .lines,
+  .oh-stage .corner,
+  .oh-stage .techs,
+  .oh-stage .br-star {
+    display: none;
+  }
+}
+
+/* Sem movimento: mostra o desenho já assentado e o anel parado. */
+.oh-still *,
+.oh-still *::before {
+  animation: none !important;
+}
+.oh-still .lines .pulse {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .oh-stage *,
+  .oh-stage *::before {
+    animation: none !important;
+  }
+  .oh-stage .lines .pulse {
+    display: none;
+  }
+}
