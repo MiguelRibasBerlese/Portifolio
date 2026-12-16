@@ -1,3 +1,4 @@
+import Intro from './components/Intro';
 import Nav from './components/Nav';
 import Hero from './components/Hero';
 import Projects from './components/Projects';
@@ -14,6 +15,7 @@ export default function App() {
       <a href="#conteudo" className="skip">
         Pular para o conteúdo
       </a>
+      <Intro />
       <ScrollFX />
       <Nav />
       <main id="conteudo">

@@ -149,7 +149,7 @@
     --ry: 0;
   }
   [data-reveal='load'] {
-    animation: reveal-up 0.8s var(--ease-expo) var(--d, 0s) both;
+    animation: reveal-up 0.8s var(--ease-expo) calc(var(--intro, 0s) + var(--d, 0s)) both;
   }
 
   /* --- Revelação por palavra ---------------------------------------- */
@@ -806,5 +806,120 @@
 @media (prefers-reduced-motion: reduce) {
   .stack-in {
     animation: none;
+  }
+}
+
+/* ---------- Abertura do hero (Intro.tsx) ---------- */
+@property --intro-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  -webkit-mask-image: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent var(--intro-r), #000 calc(var(--intro-r) + 1px));
+  mask-image: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent var(--intro-r), #000 calc(var(--intro-r) + 1px));
+  animation: intro-open 0.75s cubic-bezier(0.76, 0, 0.24, 1) 1.45s forwards;
+}
+@keyframes intro-open {
+  to {
+    --intro-r: 150vmax;
+  }
+}
+.intro__eyebrow {
+  position: absolute;
+  top: 1.4rem;
+  left: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #4b5654;
+  animation: intro-fade 0.5s ease-out 0.1s both;
+}
+@media (min-width: 768px) {
+  .intro__eyebrow {
+    left: 2.5rem;
+  }
+}
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+.intro__name {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(64px, 14vw, 200px);
+  line-height: 0.84;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+}
+.intro__line {
+  position: relative;
+  display: block;
+  white-space: nowrap;
+}
+.intro__line--2 {
+  margin-left: 0.6em;
+}
+.intro__stroke,
+.intro__fill {
+  display: block;
+}
+.intro__stroke {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-canvas);
+  clip-path: inset(0 100% 0 0);
+  animation: intro-wipe 0.6s cubic-bezier(0.65, 0, 0.35, 1) 0.15s forwards;
+}
+.intro__stroke--accent {
+  -webkit-text-stroke-color: var(--color-accent-deep);
+}
+.intro__line--2 .intro__stroke {
+  animation-delay: 0.25s;
+}
+.intro__fill {
+  position: absolute;
+  inset: 0;
+  color: var(--color-canvas);
+  clip-path: inset(0 100% 0 0);
+  animation: intro-wipe 0.55s cubic-bezier(0.65, 0, 0.35, 1) 0.75s forwards;
+}
+.intro__fill--accent {
+  color: var(--color-accent);
+}
+.intro__line--2 .intro__fill {
+  animation-delay: 0.82s;
+}
+@keyframes intro-wipe {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* O ponto que vira o círculo: nasce no pé do I e o furo da máscara cresce a partir dele */
+.intro__dot {
+  position: fixed;
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  width: clamp(14px, 2.2vw, 30px);
+  aspect-ratio: 1;
+  margin: calc(clamp(14px, 2.2vw, 30px) / -2) 0 0 calc(clamp(14px, 2.2vw, 30px) / -2);
+  border-radius: 50%;
+  background: var(--color-canvas);
+  scale: 0;
+  animation: intro-dot 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) 1.2s forwards;
+}
+@keyframes intro-dot {
+  to {
+    scale: 1;
   }
 }
