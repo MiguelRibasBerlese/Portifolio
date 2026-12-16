@@ -6,7 +6,7 @@ const ALL = LAYERS.flatMap((l) => l.items);
 
 export default function Stack() {
   return (
-    <section id="stack" className="border-t border-line">
+    <section id="stack" className="seam relative">
       <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-10 md:py-28">
         <Reveal blur>
           <Eyebrow>Stack</Eyebrow>
@@ -46,7 +46,7 @@ export default function Stack() {
       </div>
 
       {/* Decorativo: a lista acessível já está no dl acima, então aria-hidden. */}
-      <div className="border-t border-line py-8">
+      <div className="seam relative py-8">
         <Marquee items={ALL} />
       </div>
     </section>

@@ -1,4 +1,5 @@
 import { LINKS, OFFER, PROCESS, SERVICES, WA_ORCAMENTO } from '../data';
+import Connections from './Connections';
 import { reveal } from './motion';
 import { Eyebrow, Magnetic, Reveal, SplitWords, Spotlight } from './ui';
 
@@ -7,7 +8,7 @@ import { Eyebrow, Magnetic, Reveal, SplitWords, Spotlight } from './ui';
    aqui ele descobre que pode contratar. */
 export default function NexMint() {
   return (
-    <section id="nexmint" className="relative isolate overflow-x-clip border-t border-line">
+    <section id="nexmint" className="seam relative isolate overflow-x-clip">
       <div
         aria-hidden
         className="pointer-events-none absolute -left-40 top-20 -z-10 h-[480px] w-[640px] rounded-full bg-[radial-gradient(closest-side,rgb(0_184_170/0.12),transparent)] blur-3xl"
@@ -46,6 +47,8 @@ export default function NexMint() {
           </Reveal>
         </div>
 
+        <Connections />
+
         {/* Oferta */}
         <ul className="mb-6 grid gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           {OFFER.map((o, i) => (
@@ -66,7 +69,7 @@ export default function NexMint() {
         <div className="mb-20 grid gap-4 md:grid-cols-3">
           {SERVICES.map((s, i) => (
             <Reveal key={s.title} delay={i * 0.08} className="h-full">
-              <Spotlight className="h-full rounded-3xl">
+              <Spotlight flow className="h-full rounded-3xl">
                 <div className="flex h-full flex-col rounded-3xl border border-line bg-canvas p-6 md:p-7">
                   <h3 className="mb-3 text-2xl font-medium tracking-[-0.02em]">{s.title}</h3>
                   <p className="mb-6 text-[15px] leading-[1.65] text-dim">{s.text}</p>
@@ -85,6 +88,7 @@ export default function NexMint() {
           {PROCESS.map((p, i) => (
             <li key={p.step} {...reveal(i * 0.07)} className="relative border-t border-line pt-5">
               <span aria-hidden className="absolute -top-px left-0 h-px w-10 bg-accent" />
+              <span aria-hidden className="pulse" style={{ ['--i' as string]: i }} />
               <p className="mb-1 font-mono text-xs text-accent">{String(i + 1).padStart(2, '0')}</p>
               <p className="mb-2 font-display text-lg font-medium tracking-[-0.01em]">{p.step}</p>
               <p className="text-sm leading-[1.6] text-dim">{p.text}</p>

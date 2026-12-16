@@ -17,7 +17,7 @@ export default function Hackathon() {
   };
 
   return (
-    <div className="rounded-3xl border border-line bg-surface p-4 md:p-6">
+    <div className="flow rounded-3xl border border-line bg-surface p-4 md:p-6">
       <Reveal>
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3 px-1">
           <p className="font-mono text-xs uppercase tracking-[0.08em] text-accent">Bastidores · NASA Space Apps 2026</p>

@@ -5,7 +5,7 @@ import About from './components/About';
 import NexMint from './components/NexMint';
 import Stack from './components/Stack';
 import Contact from './components/Contact';
-import { MotionProvider, ScrollFX } from './components/ui';
+import { MotionProvider, ScrollFX, Thread } from './components/ui';
 
 export default function App() {
   return (
@@ -15,14 +15,18 @@ export default function App() {
       </a>
       <ScrollFX />
       <Nav />
+      {/* Tudo depois do hero vive no mesmo fio: o wrapper é a régua dele. */}
       <main id="conteudo">
         <Hero />
-        <Projects />
-        <About />
-        <NexMint />
-        <Stack />
+        <div className="relative">
+          <Thread />
+          <Projects />
+          <About />
+          <NexMint />
+          <Stack />
+          <Contact />
+        </div>
       </main>
-      <Contact />
     </MotionProvider>
   );
 }

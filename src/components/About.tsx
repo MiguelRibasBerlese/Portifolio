@@ -4,7 +4,7 @@ import { reveal } from './motion';
 
 export default function About() {
   return (
-    <section id="trajetoria" className="border-t border-line">
+    <section id="trajetoria" className="seam relative">
       <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-10 md:py-28">
         <div className="grid gap-14 lg:grid-cols-[50fr_50fr] lg:gap-20">
           <div className="lg:sticky lg:top-28 lg:self-start">
@@ -69,6 +69,7 @@ export default function About() {
           {/* Linha do tempo: o traço vertical acende de cima pra baixo conforme entra. */}
           <ol className="relative">
             <span aria-hidden className="absolute bottom-3 left-[7px] top-3 w-px bg-line" />
+            <span aria-hidden className="tl-fill absolute bottom-3 left-[7px] top-3 w-px origin-top bg-accent" />
             {TIMELINE.map((t, i) => (
               <li key={t.title} {...reveal(i * 0.08)} className="relative pb-6 pl-10 last:pb-0">
                 <span
@@ -77,7 +78,7 @@ export default function About() {
                 >
                   <span className="size-[5px] rounded-full bg-accent" />
                 </span>
-                <Spotlight className="rounded-2xl">
+                <Spotlight flow className="rounded-2xl">
                   <div className="rounded-2xl border border-line bg-surface p-5 md:p-6">
                     <p className="mb-2 font-mono text-xs uppercase tracking-[0.06em] text-accent">{t.when}</p>
                     <h3 className="mb-2 text-lg font-medium leading-snug tracking-[-0.01em]">{t.title}</h3>

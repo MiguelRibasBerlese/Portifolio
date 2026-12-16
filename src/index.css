@@ -100,6 +100,13 @@
     .type__line {
       clip-path: none !important;
     }
+    .flow {
+      animation: none !important;
+    }
+    .pulse,
+    .beam-dash {
+      display: none;
+    }
   }
 }
 
@@ -223,6 +230,108 @@
     padding: 1px;
   }
 
+
+  /* --- O fio da página (inspirado no Tracing Beam do 21st, sem motion) --
+     Trilho fixo + preenchimento em scaleY + ponto de luz na ponta. O JS só
+     escreve a proporção; o resto é CSS. */
+  .thread__fill {
+    transform: scaleY(0);
+    will-change: transform;
+  }
+  .thread__head {
+    top: var(--fio, 0%);
+    box-shadow:
+      0 0 0 4px rgb(0 184 170 / 0.18),
+      0 0 18px 4px rgb(69 227 211 / 0.55);
+  }
+
+  /* Nó de cada seção: apagado no trilho, acende quando a seção entra. */
+  .node {
+    width: 7px;
+    height: 7px;
+    margin-top: -3.5px;
+    border-radius: 9999px;
+    background: var(--color-canvas);
+    border: 1px solid var(--color-line);
+    transition:
+      background 0.6s var(--ease-expo) 0.2s,
+      border-color 0.6s var(--ease-expo) 0.2s,
+      box-shadow 0.6s var(--ease-expo) 0.2s;
+  }
+  .branch {
+    height: 1px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s var(--ease-expo) 0.35s;
+  }
+  .is-in .node {
+    background: var(--color-accent);
+    border-color: var(--color-accent-hi);
+    box-shadow: 0 0 12px 2px rgb(0 184 170 / 0.5);
+  }
+  .is-in .branch {
+    transform: scaleX(1);
+  }
+
+  /* Costura entre seções: em vez de uma borda dura, uma linha que some nas
+     pontas e brilha no meio — a seção de cima "passa" para a de baixo. */
+  .seam::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-line) 18%,
+      rgb(0 184 170 / 0.35) 50%,
+      var(--color-line) 82%,
+      transparent
+    );
+  }
+
+  /* Pulso que corre pelas etapas do processo, uma depois da outra. */
+  .pulse {
+    position: absolute;
+    top: -1px;
+    left: 0;
+    height: 1px;
+    width: 48px;
+    background: linear-gradient(90deg, transparent, var(--color-accent-hi), transparent);
+    opacity: 0;
+    animation: pulse-run 4s linear infinite;
+    animation-delay: calc(var(--i, 0) * 0.8s);
+  }
+
+  /* Feixe animado (Animated Beam do 21st, em CSS): traço curto correndo pelo path. */
+  .beam-dash {
+    stroke-dasharray: 40 160;
+    animation: beam 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    animation-delay: var(--bd, 0s);
+  }
+
+  /* Entrada ligada à rolagem: os blocos "assentam" enquanto entram na tela,
+     e o movimento acompanha o dedo/scroll em vez de disparar de uma vez. */
+  @supports (animation-timeline: view()) {
+    .flow {
+      animation: flow-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+    .tl-fill {
+      animation: grow-y linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 70%;
+    }
+  }
+  @supports not (animation-timeline: view()) {
+    .tl-fill {
+      display: none;
+    }
+  }
+
   /* --- Ticker -------------------------------------------------------- */
   .marquee {
     overflow: hidden;
@@ -333,5 +442,49 @@
   }
   to {
     transform: scaleX(1);
+  }
+}
+
+@keyframes pulse-run {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  20% {
+    left: calc(100% - 48px);
+    opacity: 1;
+  }
+  22%,
+  100% {
+    left: calc(100% - 48px);
+    opacity: 0;
+  }
+}
+
+@keyframes beam {
+  from {
+    stroke-dashoffset: 200;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes flow-in {
+  from {
+    opacity: 0.35;
+    transform: translate3d(0, 36px, 0) scale(0.97);
+  }
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
   }
 }

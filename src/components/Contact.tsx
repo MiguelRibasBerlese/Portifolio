@@ -13,7 +13,7 @@ const CHANNELS = [
 
 export default function Contact() {
   return (
-    <footer id="contato" className="border-t border-line">
+    <section id="contato" className="seam relative">
       <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-10 md:py-28">
         <div className="grid gap-12 lg:grid-cols-[45fr_55fr] lg:gap-16">
           <div>
@@ -71,6 +71,6 @@ export default function Contact() {
           <span>React 19 · Tailwind v4 · zero biblioteca de animação</span>
         </div>
       </div>
-    </footer>
+    </section>
   );
 }

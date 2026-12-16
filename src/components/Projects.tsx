@@ -13,7 +13,7 @@ function Block({ label, children, wide }: { label: string; children: string; wid
 
 function CaseCard({ c, index }: { c: Case; index: number }) {
   return (
-    <Spotlight className="case h-full rounded-3xl">
+    <Spotlight flow className="case h-full rounded-3xl">
       <article
         id={`projeto-${c.id}`}
         className="flex h-full flex-col rounded-3xl border border-line bg-surface p-6 md:p-8"
