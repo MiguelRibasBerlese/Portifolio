@@ -1,6 +1,7 @@
-import { LINKS, WA_ORCAMENTO, WA_RECRUTADOR } from '../data';
+import { CLOSING_TILES, LINKS, WA_ORCAMENTO, WA_RECRUTADOR } from '../data';
+import ClosingTiles from './ClosingTiles';
 import { reveal } from './motion';
-import { Eyebrow, Reveal, SplitWords } from './ui';
+import { Eyebrow, Reveal } from './ui';
 
 const CHANNELS = [
   { k: 'Orçamento NexMint', v: 'WhatsApp · (16) 99401-6174', href: WA_ORCAMENTO },
@@ -14,18 +15,31 @@ const CHANNELS = [
 export default function Contact() {
   return (
     <section id="contato" className="seam relative">
-      <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-10 md:py-28">
+      {/* Fechamento: a esfera de trabalhos gira em volta do convite. */}
+      <ClosingTiles
+        tiles={CLOSING_TILES}
+        href={WA_ORCAMENTO}
+        avatar="/miguel.webp"
+        ctaLabel="Pedir orçamento"
+        ctaSub="Reunião de escopo grátis"
+        title={
+          <h2 className="font-display text-[clamp(30px,5vw,56px)] font-medium leading-[1] tracking-[-0.045em] text-ink">
+            Vamos construir <span className="text-gradient">o seu.</span>
+          </h2>
+        }
+      />
+
+      <div className="mx-auto max-w-[1200px] px-5 pb-20 md:px-10 md:pb-28">
         <div className="grid gap-12 lg:grid-cols-[45fr_55fr] lg:gap-16">
           <div>
             <Reveal>
               <Eyebrow>Contato</Eyebrow>
             </Reveal>
-            <h2
-              aria-label="Vamos construir alguma coisa."
-              className="max-w-[12ch] text-[clamp(36px,6vw,64px)] font-medium leading-[1] tracking-[-0.045em]"
-            >
-              <SplitWords text="Vamos construir alguma coisa." stagger={0.06} />
-            </h2>
+            <Reveal delay={0.1}>
+              <p className="max-w-[16ch] font-display text-[clamp(28px,3.6vw,40px)] font-medium leading-[1.05] tracking-[-0.04em]">
+                Prefere outro canal?
+              </p>
+            </Reveal>
             <Reveal delay={0.15}>
               <p className="mt-6 max-w-[42ch] text-base leading-[1.65] text-dim">
                 Projeto para o seu negócio, vaga de estágio ou júnior, ou só uma ideia para trocar. Resposta em até um

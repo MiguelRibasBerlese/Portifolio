@@ -166,10 +166,30 @@ export const PROCESS = [
 export const HACKATHON = {
   video: { src: '/umbraview/bastidores.mp4', poster: '/umbraview/bastidores-poster.webp' },
   photos: [
-    { src: '/umbraview/ranking-classificacao.webp', w: 459, h: 900, alt: 'Classificação final do julgamento local: UmbraView em 1º lugar entre 15 projetos, como Global Nominee' },
-    { src: '/umbraview/monitores.webp', w: 1200, h: 900, alt: 'Monitores com o código do UmbraView aberto durante a maratona' },
-    { src: '/umbraview/pausa.webp', w: 1200, h: 675, alt: 'Parte da equipe numa pausa durante o hackathon' },
-    { src: '/umbraview/ranking-fase-global.webp', w: 459, h: 900, alt: 'Anúncio oficial: UmbraView vai para a fase global do NASA Space Apps Challenge' },
-    { src: '/umbraview/equipe-reuniao.webp', w: 900, h: 1200, alt: 'Equipe Umbra Team reunida alinhando a entrega' },
+    { title: 'Classificação final', src: '/umbraview/ranking-classificacao.webp', w: 459, h: 900, alt: 'Classificação final do julgamento local: UmbraView em 1º lugar entre 15 projetos, como Global Nominee' },
+    { title: 'Código na tela', src: '/umbraview/monitores.webp', w: 1200, h: 900, alt: 'Monitores com o código do UmbraView aberto durante a maratona' },
+    { title: 'Pausa na maratona', src: '/umbraview/pausa.webp', w: 1200, h: 675, alt: 'Parte da equipe numa pausa durante o hackathon' },
+    { title: 'Rumo à fase global', src: '/umbraview/ranking-fase-global.webp', w: 459, h: 900, alt: 'Anúncio oficial: UmbraView vai para a fase global do NASA Space Apps Challenge' },
+    { title: 'Umbra Team', src: '/umbraview/equipe-reuniao.webp', w: 900, h: 1200, alt: 'Equipe Umbra Team reunida alinhando a entrega' },
   ],
 };
+
+/** Blocos da esfera do fechamento: telas reais (este site, UmbraView) e fotos
+    do hackathon. A legenda aparece quando a pessoa clica num bloco. */
+export const CLOSING_TILES = [
+  { src: '/tiles/umbraview-logo.webp', title: 'UmbraView', tag: '1º lugar regional · NASA Space Apps 2026' },
+  { src: '/tiles/site-hero.webp', title: 'Este portfólio', tag: 'React 19 · Tailwind v4 · feito pela NexMint' },
+  { src: '/tiles/hack-monitores.webp', title: 'Maratona do UmbraView', tag: 'NASA Space Apps · Ribeirão Preto' },
+  { src: '/tiles/site-nexmint.webp', title: 'NexMint Labs', tag: 'Sites e sistemas sob medida' },
+  { src: '/tiles/umbraview-lua.webp', title: 'UmbraView · polo sul da Lua', tag: 'Relevo real da NASA (LOLA)' },
+  { src: '/tiles/hack-ranking.webp', title: 'Classificação final', tag: '1º de 15 projetos · Global Nominee' },
+  { src: '/tiles/site-projetos.webp', title: 'Projetos em produção', tag: 'Problema, resultado e o que eu fiz' },
+  { src: '/tiles/nexmint-logo.webp', title: 'NexMint Labs', tag: 'A partir de R$ 1.500 · o código é seu' },
+  { src: '/tiles/hack-equipe.webp', title: 'Umbra Team', tag: '5 pessoas, 1 desafio da NASA' },
+  { src: '/tiles/site-servicos.webp', title: 'Serviços NexMint', tag: 'Sites · sistemas · automação e IA' },
+  { src: '/tiles/hack-video.webp', title: 'Bastidores em vídeo', tag: 'NASA Space Apps 2026' },
+  { src: '/tiles/site-stack.webp', title: 'Stack em produção', tag: 'React · Node · Python · Claude API' },
+  { src: '/tiles/hack-pausa.webp', title: 'Pausa na maratona', tag: 'NASA Space Apps 2026' },
+  { src: '/tiles/site-trajetoria.webp', title: 'Trajetória', tag: 'UNAERP · Linka · NexMint' },
+  { src: '/tiles/hack-global.webp', title: 'Rumo à fase global', tag: 'NASA Space Apps 2026' },
+];

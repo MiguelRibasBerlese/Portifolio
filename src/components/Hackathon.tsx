@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import { HACKATHON } from '../data';
-import { reveal } from './motion';
 import { Reveal } from './ui';
+import WorksWheel from './WorksWheel';
 
 /* Bastidores do NASA Space Apps. Vídeo só baixa quando a pessoa aperta play
-   (preload="none"), e as fotos abrem num <dialog> nativo: foco preso,
+   (preload="none"), e as fotos giram numa roda 3D e abrem num <dialog> nativo: foco preso,
    Esc fecha e o fundo fica inerte sem nenhuma biblioteca. */
 export default function Hackathon() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -41,36 +41,9 @@ export default function Hackathon() {
           </video>
         </Reveal>
 
-        <ul className="grid grid-flow-dense auto-rows-[140px] grid-cols-2 gap-3 sm:auto-rows-[180px] lg:grid-cols-3">
-          {HACKATHON.photos.map((p, i) => (
-            <li
-              key={p.src}
-              {...reveal(i * 0.05)}
-              className={p.h > p.w ? 'row-span-2' : undefined}
-            >
-              <button
-                type="button"
-                onClick={() => abrir(i)}
-                className="group relative block size-full overflow-hidden rounded-2xl bg-canvas"
-                aria-label={`Ampliar foto: ${p.alt}`}
-              >
-                <img
-                  src={p.src}
-                  alt={p.alt}
-                  width={p.w}
-                  height={p.h}
-                  loading="lazy"
-                  decoding="async"
-                  className="size-full object-cover transition-transform duration-700 ease-[var(--ease-expo)] group-hover:scale-[1.04]"
-                />
-                <span
-                  aria-hidden
-                  className="absolute inset-0 bg-gradient-to-t from-canvas/60 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                />
-              </button>
-            </li>
-          ))}
-        </ul>
+        <Reveal className="h-[420px] rounded-2xl border border-line bg-canvas/60 sm:h-[480px] md:h-auto md:min-h-[480px]">
+          <WorksWheel items={HACKATHON.photos} label="Bastidores '26" onOpen={abrir} />
+        </Reveal>
       </div>
 
       <dialog
