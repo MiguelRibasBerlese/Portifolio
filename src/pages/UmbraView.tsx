@@ -68,27 +68,27 @@ export default function UmbraViewPage() {
             aria-hidden
             viewBox="0 0 1200 520"
             preserveAspectRatio="xMidYMax slice"
-            className="umbra-limb pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[70%] w-full"
+            className="umbra-limb pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[clamp(190px,22vw,320px)] w-full"
           >
             <defs>
               <linearGradient id="limb" x1="0" x2="1">
-                <stop offset="0" stopColor="#00b8aa" stopOpacity="0" />
-                <stop offset="0.5" stopColor="#45e3d3" stopOpacity="0.7" />
-                <stop offset="1" stopColor="#00b8aa" stopOpacity="0" />
+                <stop offset="0" stopColor="#2bc4b0" stopOpacity="0" />
+                <stop offset="0.5" stopColor="#9febdd" stopOpacity="0.7" />
+                <stop offset="1" stopColor="#2bc4b0" stopOpacity="0" />
               </linearGradient>
               <radialGradient id="sol">
-                <stop offset="0" stopColor="#f1f5f4" />
-                <stop offset="0.25" stopColor="#45e3d3" stopOpacity="0.8" />
-                <stop offset="1" stopColor="#00b8aa" stopOpacity="0" />
+                <stop offset="0" stopColor="#f2f4f3" />
+                <stop offset="0.25" stopColor="#9febdd" stopOpacity="0.8" />
+                <stop offset="1" stopColor="#2bc4b0" stopOpacity="0" />
               </radialGradient>
             </defs>
             <path d="M -40 460 Q 600 250 1240 460" fill="none" stroke="url(#limb)" strokeWidth="1.2" pathLength={1} />
             <path d="M -40 490 Q 600 300 1240 490" fill="none" stroke="url(#limb)" strokeWidth="0.6" strokeOpacity="0.5" pathLength={1} />
             <circle className="umbra-sun" r="26" fill="url(#sol)" />
           </svg>
-          <div className="relative mx-auto max-w-[1280px] px-5 pt-28 pb-24 md:px-10 md:pt-36 md:pb-32">
+          <div className="relative mx-auto max-w-[1280px] px-5 pt-28 pb-[clamp(170px,20vw,300px)] md:px-10 md:pt-36">
             <Reveal load>
-              <a href="/#projeto-umbraview" className="inline-flex items-center gap-2 text-sm text-mute transition-colors hover:text-ink">
+              <a href="/#projeto-umbraview" className="inline-flex min-h-11 items-center gap-2 text-sm text-mute transition-colors hover:text-ink">
                 <span aria-hidden>←</span> Todos os projetos
               </a>
             </Reveal>

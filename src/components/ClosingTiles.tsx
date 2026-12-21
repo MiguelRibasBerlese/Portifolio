@@ -161,21 +161,21 @@ gl_FragColor=vec4(c,1.);}`;
 
 const CSS = `
 .ct-btn{--h:min(clamp(76px,calc(3vw + 50px),108px),calc((100vw - 40px) / 4.5));--a:#fff;--b:#eef6f5;height:var(--h);padding:0 calc(var(--h) * .515 - 8px) 0 8px;gap:16px;
-background:linear-gradient(180deg,var(--a) 0%,var(--a) 35%,var(--b) 100%);box-shadow:inset 0 1px #ffffffe6,inset 0 -3px 8px -2px #1416281a,0 12px 32px -12px #0009,0 0 60px -10px rgb(0 184 170/.45);
+background:linear-gradient(180deg,var(--a) 0%,var(--a) 35%,var(--b) 100%);box-shadow:inset 0 1px #ffffffe6,inset 0 -3px 8px -2px #1416281a,0 12px 32px -12px #0009,0 0 60px -10px rgb(43 196 176/.45);
 transition:box-shadow .28s cubic-bezier(.4,0,.2,1),transform .28s cubic-bezier(.4,0,.2,1),--a .28s cubic-bezier(.4,0,.2,1),--b .28s cubic-bezier(.4,0,.2,1);-webkit-tap-highlight-color:transparent;user-select:none}
 .ct-btn:hover{--a:#e6f4f2;--b:#d7ece9}
 .ct-btn:active{transform:scale(.97);transition-duration:.12s}
-.ct-btn:focus-visible{outline:2px solid #45e3d3;outline-offset:3px}
+.ct-btn:focus-visible{outline:2px solid #9febdd;outline-offset:3px}
 .ct-btn:after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px #ffffffe6,inset 0 -3px 8px -2px #1416281a}
 .ct-btn>:not(.ct-fx){position:relative;z-index:2}
 .ct-fx{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .4s cubic-bezier(.22,1,.36,1)}
 .ct-btn.is-gl .ct-fx{opacity:1}
 .ct-btn .ct-av{width:calc(var(--h) - 16px);height:calc(var(--h) - 16px);border:calc(var(--h) * .035) solid #d7ece9;box-shadow:0 1px 3px #1416282e}
-.ct-btn .ct-lab{font:500 round(calc(var(--h) * .26),1px)/1.25 "Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em;color:#06080a}
-.ct-btn .ct-sub{font:400 min(15px,round(calc(var(--h) * .17),1px))/1.25 "JetBrains Mono",ui-monospace,monospace;color:#0a6e5c}
+.ct-btn .ct-lab{font:500 round(calc(var(--h) * .26),1px)/1.25 "Outfit",Inter,system-ui,sans-serif;letter-spacing:-.02em;color:#07090a}
+.ct-btn .ct-sub{font:400 min(15px,round(calc(var(--h) * .17),1px))/1.25 "JetBrains Mono",ui-monospace,monospace;color:#0e8f80}
 @property --a{syntax:"<color>";inherits:true;initial-value:#fff}
 @property --b{syntax:"<color>";inherits:true;initial-value:#eef6f5}
-.ct-tile{position:absolute;overflow:hidden;border-radius:8px;background:#0d1114;box-shadow:inset 0 0 0 1px #1e262b;backface-visibility:hidden;will-change:transform,opacity}
+.ct-tile{position:absolute;overflow:hidden;border-radius:8px;background:#111516;box-shadow:inset 0 0 0 1px #1f2728;backface-visibility:hidden;will-change:transform,opacity}
 .ct-tile img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
 @keyframes ct-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 `;

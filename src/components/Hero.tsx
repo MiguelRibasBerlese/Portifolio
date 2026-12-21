@@ -95,7 +95,7 @@ export default function Hero() {
                 </div>
               ))}
             </dl>
-            <p {...up(0.9)} className="flex flex-wrap gap-x-2 text-sm text-dim">
+            <p {...up(0.9)} className="toque-alvo flex flex-wrap items-center gap-x-2 text-sm text-dim">
               {SOCIAL.map((s, i) => (
                 <span key={s.label}>
                   <a href={s.href} target="_blank" rel="noreferrer" className="transition-colors hover:text-accent">
