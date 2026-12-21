@@ -26,7 +26,7 @@ export default function Intro() {
     if (!on || !raiz.current || !letraI.current) return;
     const r = letraI.current.getBoundingClientRect();
     raiz.current.style.setProperty('--x', `${r.left + r.width / 2}px`);
-    raiz.current.style.setProperty('--y', `${r.top + r.height * 0.86}px`);
+    raiz.current.style.setProperty('--y', `${r.top + r.height * 0.6}px`);
   }, [on]);
 
   useEffect(() => {

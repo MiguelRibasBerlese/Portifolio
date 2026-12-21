@@ -72,14 +72,14 @@ export default function UmbraViewPage() {
           >
             <defs>
               <linearGradient id="limb" x1="0" x2="1">
-                <stop offset="0" stopColor="#00b8aa" stopOpacity="0" />
-                <stop offset="0.5" stopColor="#45e3d3" stopOpacity="0.7" />
-                <stop offset="1" stopColor="#00b8aa" stopOpacity="0" />
+                <stop offset="0" stopColor="#2bc4b0" stopOpacity="0" />
+                <stop offset="0.5" stopColor="#9febdd" stopOpacity="0.7" />
+                <stop offset="1" stopColor="#2bc4b0" stopOpacity="0" />
               </linearGradient>
               <radialGradient id="sol">
-                <stop offset="0" stopColor="#f1f5f4" />
-                <stop offset="0.25" stopColor="#45e3d3" stopOpacity="0.8" />
-                <stop offset="1" stopColor="#00b8aa" stopOpacity="0" />
+                <stop offset="0" stopColor="#f2f4f3" />
+                <stop offset="0.25" stopColor="#9febdd" stopOpacity="0.8" />
+                <stop offset="1" stopColor="#2bc4b0" stopOpacity="0" />
               </radialGradient>
             </defs>
             <path d="M -40 460 Q 600 250 1240 460" fill="none" stroke="url(#limb)" strokeWidth="1.2" pathLength={1} />

@@ -3,11 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#06080a" />
+    <meta name="theme-color" content="#07090a" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="canonical" href="https://miguelberlese.com/" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="canonical" href="https://miguelribas.nexmintlab.com/" />
     <link rel="preload" as="image" href="/miguel.webp" fetchpriority="high" />
 
     <title>Miguel Ribas Berlese | Engenheiro de Software Full Stack · Co-fundador da NexMint Labs</title>
@@ -20,13 +22,13 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content="Miguel Ribas Berlese" />
-    <meta property="og:url" content="https://miguelberlese.com/" />
+    <meta property="og:url" content="https://miguelribas.nexmintlab.com/" />
     <meta property="og:title" content="Miguel Ribas Berlese | Engenheiro de Software · NexMint Labs" />
     <meta
       property="og:description"
       content="Transformo problema em produto no ar. Projetos, trajetória e sites sob medida pela NexMint Labs a partir de R$ 1.500."
     />
-    <meta property="og:image" content="https://miguelberlese.com/og.jpg" />
+    <meta property="og:image" content="https://miguelribas.nexmintlab.com/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Miguel Ribas Berlese | Engenheiro de software e co-fundador da NexMint Labs" />
@@ -37,23 +39,10 @@
       name="twitter:description"
       content="Co-fundador da NexMint Labs. Sites, sistemas e SaaS sob medida com React, TypeScript, Node e IA."
     />
-    <meta name="twitter:image" content="https://miguelberlese.com/og.jpg" />
-
-    <!-- Fontes sem bloqueio de render: carregam como print, promovidas a all no load. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@500&family=JetBrains+Mono:wght@400&display=swap"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@500&family=JetBrains+Mono:wght@400&display=swap"
-      />
-    </noscript>
+    <meta name="twitter:image" content="https://miguelribas.nexmintlab.com/og.png" />
+    <!-- Fontes da marca servidas do próprio site: sem ida ao Google, sem troca visível de fonte. -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/outfit-latin-500-normal.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-400-normal.woff2" crossorigin />
 
     <script type="application/ld+json">
       {
@@ -63,7 +52,7 @@
         "jobTitle": "Engenheiro de Software",
         "alumniOf": { "@type": "CollegeOrUniversity", "name": "UNAERP" },
         "award": "1º lugar, NASA Space Apps Challenge 2026, etapa Ribeirão Preto",
-        "url": "https://miguelberlese.com/",
+        "url": "https://miguelribas.nexmintlab.com/",
         "worksFor": { "@type": "Organization", "name": "NexMint Labs", "url": "https://nexmintlab.com" },
         "address": {
           "@type": "PostalAddress",

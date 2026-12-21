@@ -130,7 +130,7 @@ export default function Connections() {
         }
         ctx.setLineDash(c.forte ? [2, 4] : [1, 5]);
         ctx.lineWidth = c.forte ? 1.2 : 1;
-        ctx.strokeStyle = c.forte ? 'rgba(0, 184, 170, 0.55)' : 'rgba(163, 174, 172, 0.22)';
+        ctx.strokeStyle = c.forte ? 'rgba(43, 196, 176, 0.55)' : 'rgba(163, 174, 172, 0.22)';
         ctx.stroke();
         ctx.restore();
 
@@ -140,7 +140,7 @@ export default function Connections() {
           if (p.t > 1) p.t -= 1;
           const q = bez(p.t, c);
           const tam = c.forte ? 3 : 2;
-          ctx.fillStyle = c.forte ? 'rgba(69, 227, 211, 0.95)' : 'rgba(241, 245, 244, 0.45)';
+          ctx.fillStyle = c.forte ? 'rgba(159, 235, 221, 0.95)' : 'rgba(242, 244, 243, 0.45)';
           ctx.fillRect(q.x - tam / 2, q.y - tam / 2, tam, tam);
         }
       }
@@ -148,8 +148,8 @@ export default function Connections() {
       for (const c of curvas) {
         const ponta = c.ponta;
         if (!ponta) continue;
-        ctx.fillStyle = '#06080a';
-        ctx.strokeStyle = '#00b8aa';
+        ctx.fillStyle = '#07090a';
+        ctx.strokeStyle = '#2bc4b0';
         ctx.lineWidth = 1;
         ctx.fillRect(ponta.x - 2.5, ponta.y - 2.5, 5, 5);
         ctx.strokeRect(ponta.x - 2.5, ponta.y - 2.5, 5, 5);

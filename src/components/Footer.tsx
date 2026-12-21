@@ -11,12 +11,12 @@ const W = 1271;
 const H = 599;
 const STOPS = [
   { o: 0, c: '#020605' },
-  { o: 0.18, c: '#0a6e5c' },
-  { o: 0.34, c: '#00b8aa' },
-  { o: 0.48, c: '#45e3d3' },
+  { o: 0.18, c: '#0e8f80' },
+  { o: 0.34, c: '#2bc4b0' },
+  { o: 0.48, c: '#9febdd' },
   { o: 0.6, c: '#b4f7ef' },
-  { o: 0.76, c: '#00b8aa' },
-  { o: 1, c: '#00b8aa00' },
+  { o: 0.76, c: '#2bc4b0' },
+  { o: 1, c: '#2bc4b000' },
 ];
 
 function bell(bars: number, peak: number, valley: number) {
