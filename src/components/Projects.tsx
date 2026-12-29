@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { CASES } from '../data';
+import { CASES, type Case } from '../data';
 import { reveal, semMovimento } from './motion';
 import { useCompacto } from './useMedia';
 import { Eyebrow, Reveal, SplitWords } from './ui';
@@ -9,6 +9,52 @@ function Row({ label, children }: { label: string; children: string }) {
     <div className="grid gap-1.5 py-4 sm:grid-cols-[110px_1fr] sm:gap-6">
       <dt className="pt-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-mute">{label}</dt>
       <dd className="text-[15px] leading-[1.7] text-dim">{children}</dd>
+    </div>
+  );
+}
+
+/* Vídeo e fotos do case. O vídeo só toca (mudo, em loop) quando aparece na
+   tela, e com movimento reduzido fica parado com os controles à mostra. Cada
+   foto diz se é da LAN de verdade ou uma tela de demonstração. */
+function CaseMedia({ media }: { media: NonNullable<Case['media']> }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [parado] = useState(semMovimento);
+
+  useEffect(() => {
+    const v = video.current;
+    if (!v || parado) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) void v.play().catch(() => {});
+      else v.pause();
+    }, { threshold: 0.35 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, [parado]);
+
+  return (
+    <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+      <video
+        ref={video}
+        src={media.video}
+        poster={media.poster}
+        muted
+        loop
+        playsInline
+        preload="none"
+        controls={parado}
+        aria-label="Vídeo curto do sistema: telão, transmissão e animação de MVP"
+        className="aspect-square w-full rounded-xl border border-line bg-canvas object-cover"
+      />
+      <div className="grid grid-rows-2 gap-2.5 sm:gap-3">
+        {media.fotos.map((f) => (
+          <figure key={f.src} className="relative min-h-0 overflow-hidden rounded-xl border border-line bg-canvas">
+            <img src={f.src} alt={f.alt} loading="lazy" decoding="async" width={960} height={540} className="size-full object-cover" />
+            <figcaption className="absolute bottom-1.5 left-1.5 rounded-full bg-canvas/80 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-dim backdrop-blur-sm">
+              {f.nota}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
     </div>
   );
 }
@@ -113,6 +159,12 @@ function CaseList() {
                   <p className="max-w-[28ch] text-[13px] leading-snug text-mute">{c.figure.v}</p>
                 </div>
 
+                {c.media && (
+                  <div className="case-card__in mt-6" style={{ '--d': '0.12s' } as CSSProperties}>
+                    <CaseMedia media={c.media} />
+                  </div>
+                )}
+
                 <dl className="case-card__in divide-y divide-line/70 border-b border-line/70" style={{ '--d': '0.16s' } as CSSProperties}>
                   <Row label="Problema">{c.problem}</Row>
                   <Row label="O que eu fiz">{c.role}</Row>
@@ -209,6 +261,11 @@ function CaseListToque() {
                 <div className="overflow-hidden" inert={!on}>
                   <div className="px-5 pb-6 sm:px-7 sm:pb-8">
                     <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-mute">{c.kind}</p>
+                    {c.media && (
+                      <div className="mt-3">
+                        <CaseMedia media={c.media} />
+                      </div>
+                    )}
                     <dl className="mt-2 divide-y divide-line/70 border-y border-line/70">
                       <Row label="Problema">{c.problem}</Row>
                       <Row label="O que eu fiz">{c.role}</Row>

@@ -35,6 +35,12 @@ export type Case = {
   cover?: string;
   /** Página própria com o case completo, quando existe. */
   page?: string;
+  /** Vídeo curto e fotos mostrados dentro do card. `nota` diz se é foto real ou tela de demonstração. */
+  media?: {
+    video: string;
+    poster: string;
+    fotos: { src: string; alt: string; nota: string }[];
+  };
 };
 
 export const CASES: Case[] = [
@@ -58,6 +64,30 @@ export const CASES: Case[] = [
       { label: 'Repositório', href: 'https://github.com/EnzoDaun/umbraview' },
       { label: 'Vídeo de submissão', href: 'https://youtu.be/GkN_n3TC-Ts' },
     ],
+  },
+  {
+    id: 'lan-cs2',
+    name: 'LAN CS2',
+    kind: 'Projeto pessoal',
+    status: 'Usado ao vivo · LAN de 28/12/2026',
+    headline: 'Transmissão estilo Major e estatísticas automáticas para a LAN de CS2 dos amigos.',
+    problem:
+      'Nos nossos campeonatos, o sistema anterior obrigava alguém a copiar dado por dado do placar da Gamers Club. E o placar mostra quem matou mais, não quem decidiu o round.',
+    role:
+      'Fiz sozinho, com o Claude Code, quase tudo entre 24 e 26 de dezembro. O servidor da partida (Fire Games, com o plugin MatchZy) avisa a minha API no fim de cada round, e o placar, o ranking e o MVP se atualizam sozinhos. Criei uma nota própria que pesa kills, dano, assistências, multi-kills e clutches, e títulos no fim da partida. Um PC espectador envia o estado do jogo pelo Game State Integration do CS2, e o site desenha por cima o placar, a vida e as armas de cada um, o tempo da bomba e as animações de MVP, troca de lados e pause. Um bot de câmera escolhe qual jogador mostrar.',
+    result:
+      '5 partidas e 125 rounds na TV sem ninguém digitar um número, e o pessoal achou que era um produto pronto. O bot de câmera precisou ser trocado no meio da LAN e é o próximo ponto que vou melhorar.',
+    stack: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'MatchZy', 'CS2 GSI'],
+    figure: { k: '125', v: 'rounds transmitidos sem digitar nenhum dado', count: 125 },
+    media: {
+      video: '/cases/lan/lan.mp4',
+      poster: '/cases/lan/poster.webp',
+      fotos: [
+        { src: '/cases/lan/transmissao.webp', alt: 'Transmissão com o placar, o tempo da bomba e a vida e as armas dos dez jogadores', nota: 'Demonstração' },
+        { src: '/cases/lan/mvp.webp', alt: 'Animação de MVP da partida com a nota do jogador e as estatísticas', nota: 'Demonstração' },
+      ],
+    },
+    links: [{ label: 'Ver a demonstração', href: 'https://cs-webserver.vercel.app/lan/demo' }],
   },
   {
     id: 'vitacare',
@@ -152,52 +182,67 @@ export const TIMELINE = [
 
 /** Cada ferramenta com um exemplo real de onde ela entrou. Sem nota de 0 a
     100: o exemplo diz mais do que a porcentagem. */
-export const STACK = [
+export type Ferramenta = { name: string; use: string; onde: string[] };
+export type Camada = { layer: string; tag: string; intro: string; tools: Ferramenta[] };
+
+/** Cada camada vira um card na seção Stack. `onde` são os projetos em que a
+    ferramenta entrou de verdade, mostrados como etiquetas. */
+export const STACK: Camada[] = [
   {
     layer: 'Interface',
+    tag: 'O que a pessoa vê e toca',
+    intro: 'Tela rápida no celular, animação que explica em vez de enfeitar e componente tipado para não quebrar em produção.',
     tools: [
-      { name: 'React 19', use: 'Painel de janelas de pouso do UmbraView e este portfólio.' },
-      { name: 'Next.js', use: 'Front do MintBoard, com área separada por organização.' },
-      { name: 'TypeScript', use: 'Tipagem estrita de ponta a ponta no MintBoard e no HubML.' },
-      { name: 'Tailwind CSS', use: 'Este site: cores e espaçamentos num único arquivo de tema.' },
-      { name: 'Vite', use: 'Build deste portfólio, que abre rápido até em celular antigo.' },
+      { name: 'React 19', use: 'O painel de janelas de pouso do UmbraView e este portfólio, com a versão de toque separada da de mouse.', onde: ['UmbraView', 'Portfólio'] },
+      { name: 'Next.js', use: 'O front do MintBoard, com área separada por organização, e a transmissão da LAN, que desenha placar e animações por cima do jogo.', onde: ['MintBoard', 'LAN CS2'] },
+      { name: 'TypeScript', use: 'Tipagem estrita de ponta a ponta: o dado que sai da API é o mesmo que a tela espera.', onde: ['MintBoard', 'HubML', 'LAN CS2'] },
+      { name: 'Tailwind CSS', use: 'Cores, fontes e espaçamentos num único arquivo de tema. Trocar a identidade visual deste site foi mexer nele.', onde: ['Portfólio'] },
+      { name: 'Vite', use: 'Build deste portfólio, que abre rápido até em celular antigo.', onde: ['Portfólio'] },
     ],
   },
   {
     layer: 'Servidor',
+    tag: 'Regras de negócio e integrações',
+    intro: 'API organizada por domínio, validação na entrada e integração que não inventa dado quando a outra ponta falha.',
     tools: [
-      { name: 'NestJS', use: 'API do MintBoard e pipeline do HubML, organizados por domínio.' },
-      { name: 'Node.js', use: 'Base das APIs e dos jobs de publicação do HubML.' },
-      { name: 'Python', use: 'Reprocessei os dados de relevo da NASA para a cena 3D do UmbraView.' },
-      { name: 'APIs REST', use: 'Integração com a API oficial do Mercado Livre no HubML.' },
+      { name: 'NestJS', use: 'API do MintBoard e pipeline do HubML, com cada parte do negócio no seu módulo.', onde: ['MintBoard', 'HubML'] },
+      { name: 'Node.js', use: 'Base das APIs, dos jobs de publicação do HubML e da API que recebe os eventos da partida na LAN.', onde: ['HubML', 'LAN CS2'] },
+      { name: 'Python', use: 'Reprocessei os dados de relevo da NASA para a cena 3D do UmbraView.', onde: ['UmbraView'] },
+      { name: 'APIs e webhooks', use: 'API oficial do Mercado Livre no HubML e o servidor do CS2 avisando o site no fim de cada round.', onde: ['HubML', 'LAN CS2'] },
     ],
   },
   {
     layer: 'Dados',
+    tag: 'Onde a informação mora',
+    intro: 'Modelagem pensada antes do código, migration versionada e cada cliente enxergando só o que é dele.',
     tools: [
-      { name: 'PostgreSQL', use: 'Banco do MintBoard, com os dados de cada agência separados.' },
-      { name: 'Prisma', use: 'Modelagem e migrations do MintBoard e do HubML.' },
-      { name: 'SQL', use: 'Consultas de relatório quando o ORM não dá conta sozinho.' },
-      { name: 'Neon', use: 'Postgres gerenciado, sem servidor de banco pra manter.' },
+      { name: 'PostgreSQL', use: 'Banco do MintBoard, com os dados de cada agência separados, e o histórico de partidas e notas da LAN.', onde: ['MintBoard', 'LAN CS2'] },
+      { name: 'Prisma', use: 'Modelagem e migrations do MintBoard, do HubML e da LAN.', onde: ['MintBoard', 'HubML', 'LAN CS2'] },
+      { name: 'SQL', use: 'Consultas de relatório quando o ORM não dá conta sozinho.', onde: ['MintBoard'] },
+      { name: 'Neon', use: 'Postgres gerenciado, sem servidor de banco pra manter.', onde: ['MintBoard'] },
     ],
   },
   {
     layer: 'IA e automação',
+    tag: 'Tempo de volta para quem trabalha',
+    intro: 'IA só onde ela economiza tempo de verdade, sempre com alguém conferindo o que sai.',
     tools: [
-      { name: 'Claude API', use: 'Automações da rotina de agência dentro do MintBoard.' },
-      { name: 'n8n', use: 'Rotinas manuais da Linka viraram fluxos automáticos.' },
-      { name: 'LLMs', use: 'IA só onde economiza tempo de verdade, conferindo o que ela entrega.' },
-      { name: 'Claude Code', use: 'Par de programação: plano e teste antes, revisão em Pull Request depois.' },
+      { name: 'Claude API', use: 'Automações da rotina de agência dentro do MintBoard.', onde: ['MintBoard'] },
+      { name: 'n8n', use: 'Rotinas manuais da Linka viraram fluxos automáticos.', onde: ['Linka'] },
+      { name: 'LLMs', use: 'Resumos, classificação e rascunhos, conferindo o que o modelo entrega antes de usar.', onde: ['Linka', 'MintBoard'] },
+      { name: 'Claude Code', use: 'Par de programação: plano e teste antes, revisão em Pull Request depois. Foi com ele que a LAN saiu em três dias.', onde: ['LAN CS2', 'Portfólio'] },
     ],
   },
   {
     layer: 'Qualidade e entrega',
+    tag: 'O que impede o bug de chegar ao cliente',
+    intro: 'Teste escrito antes, revisão em toda mudança e prévia no ar antes de publicar.',
     tools: [
-      { name: 'TDD', use: 'Testes escritos antes do código no painel do UmbraView.' },
-      { name: 'Code review', use: 'Toda mudança passa por Pull Request antes de ir pro ar.' },
-      { name: 'GitHub Actions', use: 'Integração contínua do UmbraView a cada push.' },
-      { name: 'Vercel', use: 'Deploy deste site, com uma prévia a cada Pull Request.' },
-      { name: 'Stripe', use: 'Assinaturas do MintBoard com webhooks que não cobram duas vezes.' },
+      { name: 'TDD', use: 'Testes escritos antes do código no painel do UmbraView e nos blocos do VitaCare.', onde: ['UmbraView', 'VitaCare'] },
+      { name: 'Code review', use: 'Toda mudança passa por Pull Request antes de ir pro ar.', onde: ['VitaCare', 'Portfólio'] },
+      { name: 'GitHub Actions', use: 'Integração contínua do UmbraView a cada push.', onde: ['UmbraView'] },
+      { name: 'Vercel', use: 'Deploy deste site e da LAN, com uma prévia a cada Pull Request.', onde: ['Portfólio', 'LAN CS2'] },
+      { name: 'Stripe', use: 'Assinaturas do MintBoard com webhooks que não cobram duas vezes.', onde: ['MintBoard'] },
     ],
   },
 ];
