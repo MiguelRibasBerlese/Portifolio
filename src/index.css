@@ -1196,3 +1196,18 @@ nav[aria-label='Principal'] > div {
     animation: none;
   }
 }
+
+/* ---------- Símbolo do Orbit (Orbit.tsx): a volta leva 1,4 s e o satélite descansa 0,6 s ---------- */
+.orbit-simbolo g {
+  transform: rotate(30deg);
+  transform-origin: 50px 50px;
+  animation: orbit-volta 2s cubic-bezier(0.6, 0.05, 0.3, 1) infinite;
+  animation-delay: 0.6s;
+}
+@keyframes orbit-volta {
+  0% { transform: rotate(30deg); }
+  70%, 100% { transform: rotate(390deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-simbolo g { animation: none; }
+}
