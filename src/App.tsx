@@ -5,6 +5,7 @@ import Projects from './components/Projects';
 import About from './components/About';
 import NexMint from './components/NexMint';
 import Stack from './components/Stack';
+import Orbit from './components/Orbit';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import { MotionProvider, ScrollFX } from './components/ui';
@@ -22,6 +23,7 @@ export default function App() {
         <Hero />
         <div className="relative">
           <Projects />
+          <Orbit />
           <About />
           <NexMint />
           <Stack />
